@@ -8,7 +8,7 @@ Coordination: [GitHub issue #2](https://github.com/Amir-dev-stack/fincore/issues
 |---|---|---|---|---|
 | N01 | Resolved | Browser integration | Local Chrome and hosted Chromium, Firefox, and WebKit runs passed in GitHub Actions run 47570950203 | None |
 | N02 | Resolved | Public website | GitHub Pages is built from `main`; HTTPS demo returned 200 and the latest Pages build completed for commit `3151480` | None |
-| N03 | Pending verification | Persistent Codex execution | Saved FINCORE Cloud environment is listed ready and runnable with public `main` mounted, but this task has no execution receipt proving a cloud run or recurring automation | Explicit approval is required before creating recurring public-branch automation |
+| N03 | Pending verification | Persistent Codex execution | Saved FINCORE Cloud environment is listed ready and runnable with public `main` mounted, and the owner mandate is documented, but the automation tool has not issued a recurring-automation receipt | Platform automation approval or an actual cloud execution receipt is still required |
 
 These are historical pending checks, not confirmed current failures. Reconcile with current evidence before reporting.
 

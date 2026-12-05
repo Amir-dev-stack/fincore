@@ -24,6 +24,10 @@ Review state and policies live in the browser tab. No authentication, write-back
 
 ## Release handover
 
+## Security release evidence
+
+At current head `f94c033`, the security checks completed with these results. Credential-pattern scanning found no matches in project files and no tracked environment or key files. No runtime dependency manifest exists. The workflow declares `contents: read` and has no write token. The DOM review found one fixed-template SVG `innerHTML` sink with numeric, source-controlled values and no `eval` or dynamic code execution. The nine model tests, malformed-input checks, local Chrome smoke suite, and hosted Chromium, Firefox, and WebKit matrix passed. The live HTTPS demo returned 200, served HSTS, and published the self-only CSP meta policy. GitHub Pages response-header controls such as CSP response headers and `frame-ancestors` remain outside repository control and are not claimed.
+
 GitHub Pages can serve the root of `main` directly. Keep relative asset links and `.nojekyll`. After any deployment, verify the public URL over HTTPS and run `python tests/browser-smoke.py --browser chromium --executable /usr/bin/chromium --url <public-url>`.
 
 ### Publication checkpoint
