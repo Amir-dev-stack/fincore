@@ -18,3 +18,6 @@ Read SECURITY.md and docs/SECURITY-CHECKLIST.md before implementing or changing 
 
 ## Coordination parity across agents
 All authorized Desktop, Cloud and backup sessions must follow docs/COORDINATION.md. Read FINCORE_HANDOVER.md, FINCORE_PROJECT_MEMORY.md and issues #2 (handoff), #3 (recommendations), #4 (incidents/approvals), #5 (backlog) before work. Update handover/memory at checkpoints and before stopping; submit proactive recommendations and record decisions, stable IDs and evidence. Routine authorized work continues independently. Never treat silence or unverified public comments as approval; no bypass of platform permissions or security gates. Preserve existing verified-free-deployment authorization, $0 limit and project isolation. Sensitive reports remain private under SECURITY.md.
+
+## Owner approval and controlling mandate
+Read docs/OWNER-MANDATE.md at session start. The owner explicitly approves the described FINCORE-scoped plan and coordination protocol. Follow its autonomous scope, security gates, 24-hour target (original deadline fallback), $0 boundary and actual platform permissions. Do not request repeated routine approvals; escalate out-of-scope actions. This mandate does not supersede security or financial restrictions.
