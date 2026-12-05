@@ -1,23 +1,190 @@
-import {simulate,audit,baselinePolicy,reserve} from './model.mjs';
-const $=id=>document.getElementById(id);
-const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(c/100);
-const signed=c=>`${c>=0?'+':'−'}${money(Math.abs(c))}`;
-const baseline=simulate(); const reviewed=new Set(); let latest=baseline;
-const keys=Object.keys(baselinePolicy); const policy=()=>Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));
-function chart(s){
- const min=Math.min(0,...baseline.rows.map(r=>r.closing),...s.rows.map(r=>r.closing));
- const max=Math.max(reserve,...baseline.rows.map(r=>r.closing),...s.rows.map(r=>r.closing));
- const x=i=>62+i*43.8,y=v=>222-(v-min)/(max-min||1)*200;
- const grid=Array.from({length:5},(_,i)=>{const v=min+(max-min)*i/4,yy=y(v);return `<line x1="62" x2="588" y1="${yy}" y2="${yy}" stroke="#30465f"/><text x="56" y="${yy+4}" fill="#b2c2d4" text-anchor="end" font-size="11">${Math.round(v/100000)}k</text>`;}).join('');
- const line=(rows,color,dash='')=>`<polyline points="${rows.map((r,i)=>`${x(i)},${y(r.closing)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
- $('chart').innerHTML=grid+`<line x1="62" x2="588" y1="${y(reserve)}" y2="${y(reserve)}" stroke="#fbbf24" stroke-dasharray="5 5"/>`+line(baseline.rows,'#94a3b8','6 4')+line(s.rows,'#67e8c5')+Array.from({length:13},(_,i)=>`<text x="${x(i)}" y="245" text-anchor="middle" fill="#b2c2d4" font-size="11">${i+1}</text>`).join('');
+import {audit, baselinePolicy, reserve, simulate} from './model.mjs';
+import {adjustments, budgetVariance, challengeMet, challenges, reconcile} from './analytics.mjs';
+
+const byId = id => document.getElementById(id);
+const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
+const money = cents => currency.format(cents / 100);
+const signed = cents => cents > 0 ? '+' + money(cents) : money(cents);
+const baseline = simulate();
+const performance = budgetVariance();
+const reviewed = new Set();
+const keys = Object.keys(baselinePolicy);
+const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
+let latest = baseline;
+
+function chart() {
+  const values = [...baseline.rows, ...latest.rows].map(row => row.closing);
+  const step = Math.max(1000000, Math.ceil((Math.max(reserve, ...values) - Math.min(0, ...values)) / 4000000) * 1000000);
+  const min = Math.floor(Math.min(0, ...values) / step) * step;
+  const max = Math.ceil(Math.max(reserve, ...values) / step) * step;
+  const x = index => 65 + index * 43.5;
+  const y = value => 221 - (value - min) / (max - min) * 190;
+  const horizontal = (value, color, dash = '') => `<line x1="65" x2="587" y1="${y(value)}" y2="${y(value)}" stroke="${color}" stroke-dasharray="${dash}"/>`;
+  const points = rows => rows.map((row, index) => `${x(index)},${y(row.closing)}`).join(' ');
+  const grid = [];
+  for (let value = min; value <= max; value += step) {
+    grid.push(horizontal(value, value === 0 ? '#a9b9bf' : '#dbe5e8'));
+    grid.push(`<text x="56" y="${y(value) + 4}" fill="#526472" text-anchor="end" font-size="13">${value / 100000}k</text>`);
+  }
+  const index = Number(byId('week').value) - 1;
+  const row = latest.rows[index];
+  byId('chart').innerHTML = grid.join('') + horizontal(reserve, '#9d5908', '4 4') +
+    `<line x1="${x(index)}" x2="${x(index)}" y1="31" y2="221" stroke="#a9b9bf" stroke-dasharray="3 4"/>
+    <polyline points="${points(latest.rows)}" fill="none" stroke="#00694f" stroke-width="3"/>
+    <polyline points="${points(baseline.rows)}" fill="none" stroke="#65768a" stroke-width="2" stroke-dasharray="5 5"/>
+    <circle cx="${x(index)}" cy="${y(row.closing)}" r="5" fill="#00694f" stroke="white" stroke-width="2"/>` +
+    latest.rows.map((entry, i) => `<text x="${x(i)}" y="244" fill="#526472" text-anchor="middle" font-size="13">${entry.week}</text>`).join('');
+  byId('week-summary').textContent = `Week ${row.week} closing: ${money(row.closing)} · Baseline: ${money(baseline.rows[index].closing)}`;
 }
-function render(){
- const p=policy(); keys.forEach(k=>$(k+'-value').textContent=p[k]+'%'); const s=latest=simulate(p);
- $('low').textContent=money(s.lowest);$('lowdiff').textContent=signed(s.lowest-baseline.lowest)+' vs baseline';$('close').textContent=money(s.closing);$('closediff').textContent=signed(s.closing-baseline.closing)+' vs baseline';$('breaches').textContent=s.breaches;$('deferred').textContent=money(s.deferred);
- $('mission').textContent=s.breaches===0?'Reserve goal achieved in simulation. Review remaining liabilities.':`${s.breaches} week(s) below reserve — try a different strategy.`;
- $('summary').textContent=`Operating cost savings: ${money(s.savings)}. Closing cash less deferred supplier liability: ${money(s.closing-s.deferred)}. Timing changes are not new revenue.`;
- $('forecast').innerHTML=s.rows.map(r=>`<tr><td>${r.week}</td>${['opening','receipts','suppliers','opex','closing'].map(k=>`<td>${money(r[k])}</td>`).join('')}</tr>`).join(''); chart(s);
+
+function cells(row, values) {
+  for (const value of values) {
+    const cell = row.insertCell();
+    cell.textContent = value;
+  }
 }
-function renderAudit(){const rows=audit(); $('audit-summary').textContent=`${rows.filter(r=>r.reasons.length).length} flagged records · ${reviewed.size} reviewed`; const body=$('invoices');body.replaceChildren();for(const r of rows){const tr=document.createElement('tr');[`${r.vendor} / ${r.number}`,money(r.amount),r.reasons.join('; ')||'No rule triggered'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className=r.reasons.length?'flag':'clear';tr.append(td)});const td=document.createElement('td');if(r.reasons.length){const b=document.createElement('button');b.textContent=reviewed.has(r.id)?'Reviewed ✓':'Mark reviewed';b.setAttribute('aria-pressed',String(reviewed.has(r.id)));b.setAttribute('aria-label',`${b.textContent}: ${r.id} ${r.vendor}`);b.addEventListener('click',()=>{if(reviewed.has(r.id))reviewed.delete(r.id);else reviewed.add(r.id);renderAudit();body.querySelector(`[data-id="${r.id}"]`)?.focus()});b.dataset.id=r.id;td.append(b)}else td.textContent='—';tr.append(td);body.append(tr)}}
-keys.forEach(k=>$(k).addEventListener('input',render));$('reset').addEventListener('click',()=>{keys.forEach(k=>$(k).value=0);render()});$('export').addEventListener('click',()=>{const report={notice:'Fictional educational simulation; no financial advice. All monetary numbers in integer cents.',policy:policy(),baseline,scenario:latest,reviewedInvoiceIds:[...reviewed],assumptions:'Collections shift earlier; supplier payments shift later under hypothetical agreed terms; cost savings exclude operational trade-offs. Review flags are not confirmed fraud.'};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='fincore-decision-brief.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});render();renderAudit();
+
+function renderScenario() {
+  const inputs = policy();
+  latest = simulate(inputs);
+  for (const key of keys) byId(key + '-value').textContent = inputs[key] + '%';
+  const challenge = challenges[byId('challenge').value];
+  const gap = Math.max(0, reserve - latest.lowest);
+  const worst = latest.rows.find(row => row.closing === latest.lowest);
+  const goal = `Maintain ${money(challenge.minimum)} every week` +
+    (challenge.maxCost < 20 ? ` with spending cuts of ${challenge.maxCost}% or less.` : '.');
+  byId('mission').textContent = (challengeMet(latest, inputs, challenge) ? 'Challenge met. ' : 'Challenge open. ') + goal;
+  byId('low').textContent = money(latest.lowest);
+  byId('lowdiff').textContent = signed(latest.lowest - baseline.lowest) + ' vs baseline';
+  byId('close').textContent = money(latest.closing);
+  byId('closediff').textContent = signed(latest.closing - baseline.closing) + ' vs baseline';
+  byId('breaches').textContent = latest.breaches;
+  byId('deferred').textContent = money(latest.deferred);
+  byId('recommendation').textContent = gap
+    ? `Week ${worst.week} is ${money(gap)} short of the reserve. Review the largest customer receipts due before that week and confirm which can be collected earlier.`
+    : latest.deferred
+      ? `The reserve holds in every week. Confirm supplier agreement and schedule ${money(latest.deferred)} for week 14.`
+      : 'The reserve holds in every week. Review service capacity before committing to modeled spending cuts.';
+  byId('summary').textContent = `Modeled operating savings: ${money(latest.savings)}. Closing cash after setting aside deferred payments: ${money(latest.closing - latest.deferred)}.`;
+  const forecast = byId('forecast');
+  forecast.replaceChildren();
+  for (const {week, opening, receipts, suppliers, opex, closing} of latest.rows) {
+    cells(forecast.insertRow(), [week, ...[opening, receipts, suppliers, opex, closing].map(money)]);
+  }
+  chart();
+}
+
+function renderAudit() {
+  const rows = audit();
+  const flagged = rows.filter(row => row.reasons.length);
+  byId('audit-summary').textContent = `${flagged.length} flagged records · ${reviewed.size} reviewed`;
+  const table = byId('invoices');
+  table.replaceChildren();
+  for (const invoice of rows) {
+    const row = table.insertRow();
+    cells(row, [invoice.vendor + ' / ' + invoice.number, money(invoice.amount), invoice.reasons.join(' · ') || 'Clear']);
+    row.cells[2].className = invoice.reasons.length ? 'flag' : 'clear';
+    const action = row.insertCell();
+    if (!invoice.reasons.length) {
+      action.textContent = '—';
+      continue;
+    }
+    const button = document.createElement('button');
+    const marked = reviewed.has(invoice.id);
+    button.textContent = marked ? 'Reviewed' : 'Mark reviewed';
+    button.setAttribute('aria-label', `${button.textContent}: ${invoice.id} ${invoice.vendor}`);
+    button.setAttribute('aria-pressed', String(marked));
+    button.dataset.id = invoice.id;
+    button.addEventListener('click', () => {
+      if (marked) reviewed.delete(invoice.id);
+      else reviewed.add(invoice.id);
+      renderAudit();
+      table.querySelector(`[data-id="${invoice.id}"]`).focus();
+    });
+    action.append(button);
+  }
+}
+
+function renderBudget() {
+  byId('budget-summary').textContent = `Operating profit: ${money(performance.actual)} actual · ${money(performance.plan)} budget · ${signed(performance.variance)} variance`;
+  for (const row of performance.rows) {
+    cells(byId('budget').insertRow(), [row.label, money(row.plan), money(row.actual), signed(row.variance)]);
+  }
+}
+
+function selectedAdjustments() {
+  return [...byId('adjustments').querySelectorAll(':checked')].map(input => input.value);
+}
+
+function renderReconciliation() {
+  const {bank, ledger, difference} = reconcile(selectedAdjustments());
+  byId('reconciliation').textContent = `Bank ${money(bank)} · Ledger ${money(ledger)} · ` +
+    (difference === 0 ? 'Balanced' : `Bank less ledger ${signed(difference)}`);
+}
+
+function exportBrief() {
+  const inputs = policy();
+  const challenge = challenges[byId('challenge').value];
+  const selected = selectedAdjustments();
+  const report = {
+    notice: 'Synthetic educational simulation. Monetary amounts are USD cents.',
+    policy: inputs,
+    challenge: {...challenge, met: challengeMet(latest, inputs, challenge)},
+    baseline,
+    scenario: latest,
+    budget: performance,
+    reconciliation: {adjustments: adjustments.filter(item => selected.includes(item.id)), ...reconcile(selected)},
+    invoiceReview: audit(),
+    reviewedInvoiceIds: [...reviewed],
+    recommendation: byId('recommendation').textContent,
+    assumptions: 'Collections shift one week earlier. Supplier payments shift one week later under agreed terms. Spending cuts exclude operational impacts. Invoice flags require investigation.'
+  };
+  download('fincore-decision-brief.json', JSON.stringify(report, null, 2), 'application/json');
+}
+
+function exportForecast() {
+  const rows = latest.rows.map(({week, opening, receipts, suppliers, opex, closing}, index) =>
+    [week, ...[opening, receipts, suppliers, opex, closing, baseline.rows[index].closing, reserve].map(cents => (cents / 100).toFixed(2))]);
+  const columns = ['week', 'opening_usd', 'receipts_usd', 'supplier_payments_usd', 'opex_usd', 'closing_usd', 'baseline_closing_usd', 'reserve_usd'];
+  download('fincore-synthetic-forecast.csv', [columns, ...rows].map(row => row.join(',')).join('\r\n') + '\r\n', 'text/csv');
+}
+
+function download(filename, contents, type) {
+  const url = URL.createObjectURL(new Blob([contents], {type}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function applyPolicy(inputs) {
+  for (const key of keys) byId(key).value = inputs[key];
+  renderScenario();
+}
+
+for (const [id, challenge] of Object.entries(challenges)) {
+  byId('challenge').add(new Option(challenge.label, id));
+}
+for (const {week} of baseline.rows) byId('week').add(new Option(String(week), String(week)));
+for (const adjustment of adjustments) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.value = adjustment.id;
+  const side = adjustment.side === 'bank' ? 'Bank' : 'Ledger';
+  label.append(input, `${adjustment.label} · ${side} ${signed(adjustment.amount)}`);
+  byId('adjustments').append(label);
+}
+for (const key of keys) byId(key).addEventListener('input', renderScenario);
+byId('challenge').addEventListener('change', renderScenario);
+byId('week').addEventListener('change', chart);
+byId('adjustments').addEventListener('change', renderReconciliation);
+byId('preset').addEventListener('click', () => applyPolicy({collections: 40, cost: challenges[byId('challenge').value].maxCost, deferral: 30}));
+byId('reset').addEventListener('click', () => applyPolicy(baselinePolicy));
+byId('export').addEventListener('click', exportBrief);
+byId('csv').addEventListener('click', exportForecast);
+renderScenario();
+renderAudit();
+renderBudget();
+renderReconciliation();

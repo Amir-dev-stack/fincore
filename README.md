@@ -1,29 +1,33 @@
-# FINCORE | Virtual CFO Experience
+# FINCORE | Virtual CFO
 
-A public interactive finance portfolio project. Play the CFO of a fictional distribution company, investigate invoice exceptions, adjust financial policies and see the effect on a 13-week cash forecast. All data are synthetic; this is an educational simulation, not financial advice.
+FINCORE is an interactive finance portfolio project. Take the CFO seat at fictional Meridian Distribution, protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. All data are synthetic and denominated in USD.
 
-**Release target:** December 20, 2026. **Incremental spending limit:** $0.
+## Try it in 60 seconds
 
-## Run locally
+1. Inspect the 13-week baseline. Cash falls to −$23,000 and breaches the reserve in 12 weeks.
+2. Apply the recovery scenario or move the three policy sliders yourself. Inspect a week in the chart, then trace it through the reconciliation table.
+3. Switch to the cost-capped challenge, explain the operating profit variance, and apply the four bank reconciliation adjustments.
+4. Download a decision brief with the evidence or open the forecast CSV in a spreadsheet.
+
+![Desktop dashboard with the recovery scenario applied](docs/screenshots/dashboard.png)
+
+[Mobile screenshot](docs/screenshots/mobile.png) · [Financial controls screenshot](docs/screenshots/controls.png) · [Recruiter case study](docs/CASE-STUDY.md)
+
+## Run and test
+
+Serve the repository root with Python 3 and use Node.js 20+ for model tests. The application has no runtime dependencies, build step, account, or API key.
+
 ```sh
-python -m http.server 8000
-# open http://localhost:8000
-node --test tests/model.test.mjs
+python -m http.server 3000 --bind 127.0.0.1
+node --test tests/*.test.mjs
 ```
 
-No dependencies, API keys, accounts or external network access are required for the core demo. Use a modern browser and Node 20+. The public website is planned for GitHub Pages after release checks.
+Open port 3000 in a modern browser. The Chromium smoke suite requires Python Playwright and a compatible Chromium installation. Use `--chromium` to select an existing browser, or omit it to use Playwright's bundled Chromium.
 
-## Recruiter experience
-- CFO mission: maintain a $15,000 reserve.
-- Interactive policy sliders with a baseline-versus-scenario forecast and cash reconciliation.
-- Invoice control room with explainable duplicate, missing PO and high-value review flags.
-- Exportable decision brief with inputs, results, assumptions and reviewed invoices.
+```sh
+python tests/browser-smoke.py --chromium /usr/bin/chromium
+```
 
-## Development
-- [Codex charter](AGENTS.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [14-day roadmap](docs/ROADMAP.md)
-- [Acceptance criteria](docs/ACCEPTANCE.md)
-- [Actual status](docs/STATUS.md)
+[Architecture and formulas](docs/ARCHITECTURE.md) · [Release roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Status and handover](docs/STATUS.md)
 
-Starter prototype, not a finished release. The live URL, browser evidence and license selection are pending. Codex may improve the architecture and financial model under AGENTS.md. All work is isolated to FINCORE.
+This educational project uses illustrative forecasts and does not provide financial advice.

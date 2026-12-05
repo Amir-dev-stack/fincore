@@ -1,2 +1,90 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FINCORE — interactive virtual CFO experience using synthetic financial data"><title>FINCORE | Virtual CFO</title><link rel="stylesheet" href="style.css"></head>
-<body><header class="top"><a href="#main" class="brand">FIN<span>CORE</span><small> / VIRTUAL CFO</small></a><span class="tag">SYNTHETIC DATA · PORTFOLIO DEMO</span></header><main id="main"><section class="hero"><p class="eyebrow">MISSION 01 / CASH FLOW</p><h1>Can you keep the business afloat?</h1><p>You're the CFO of Meridian Distribution, a fictional company. Adjust working capital and costs to protect a $15,000 cash reserve over the next 13 weeks.</p><div id="mission" class="mission" role="status"></div></section><section class="metrics" aria-label="Scenario metrics"><article><small>Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article><article><small>Week 13 closing cash</small><strong id="close"></strong><span id="closediff"></span></article><article><small>Cash reserve breaches</small><strong id="breaches"></strong><span>Weeks below $15,000</span></article><article><small>Deferred supplier liability</small><strong id="deferred"></strong><span>Due beyond forecast horizon</span></article></section><section class="workspace"><article class="panel"><p class="eyebrow">01 / TAKE CONTROL</p><h2>Decision lab</h2><p>Explore trade-offs. Assumptions are illustrative.</p><label for="collections">Accelerate collections <output id="collections-value">0%</output></label><input id="collections" type="range" min="0" max="40" value="0"><small>Shift a portion of later receipts one week earlier.</small><label for="cost">Reduce operating costs <output id="cost-value">0%</output></label><input id="cost" type="range" min="0" max="20" value="0"><small>Hypothetical savings; service and capacity risks not modeled.</small><label for="deferral">Defer supplier payments <output id="deferral-value">0%</output></label><input id="deferral" type="range" min="0" max="30" value="0"><small>Shift a portion by one week; assumes agreed payment terms.</small><div class="actions"><button id="reset">Reset scenario</button><button id="export" class="primary">Export decision brief</button></div></article><article class="panel"><p class="eyebrow">02 / MEASURE IMPACT</p><h2>13-week cash forecast</h2><div class="legend"><span><i class="base"></i> Baseline</span><span><i class="scenario"></i> Scenario</span><span><i class="threshold"></i> Reserve</span></div><svg id="chart" role="img" aria-label="Weekly closing cash comparison; exact values in table below" viewBox="0 0 620 260"></svg><p id="summary" aria-live="polite"></p><details><summary>View weekly cash reconciliation</summary><div class="scroll"><table><thead><tr><th>Week</th><th>Opening</th><th>Receipts</th><th>Suppliers</th><th>Opex</th><th>Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details></article></section><section class="panel audit"><p class="eyebrow">03 / INVESTIGATE</p><h2>Invoice control room</h2><p>Find suspicious patterns and missing purchase orders. These are review flags, not proof of fraud. Reviewing an invoice does not alter the forecast.</p><div id="audit-summary" role="status"></div><div class="scroll"><table><thead><tr><th>Supplier / reference</th><th>Amount</th><th>Control finding</th><th>Review</th></tr></thead><tbody id="invoices"></tbody></table></div></section><footer>FINCORE · Educational simulation. All company names, values and transactions are fictional. No investment or accounting advice. <a href="https://github.com/Amir-dev-stack/fincore">Methodology &amp; source documentation</a></footer></main><script type="module" src="app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="FINCORE is an interactive virtual CFO portfolio project built on synthetic financial data.">
+  <title>FINCORE | Virtual CFO</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#main"><span class="mark" aria-hidden="true">F</span><span>FINCORE<small>Finance workspace</small></span></a>
+    <nav aria-label="Workspace">
+      <a href="#main">Overview</a>
+      <a href="#forecast-section">Cash forecast</a>
+      <a href="#performance">Budget performance</a>
+      <a href="#controls">Financial controls</a>
+    </nav>
+    <a class="source" href="https://github.com/Amir-dev-stack/fincore">Source &amp; methodology</a>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="context"><span>Meridian Distribution</span><span class="badge">Synthetic data · USD</span></header>
+    <section class="hero" aria-labelledby="heading">
+      <div><p class="eyebrow">VIRTUAL CFO SIMULATOR</p><h1 id="heading">Cash flow command center</h1><p>Take the CFO seat at a fictional distributor. Protect the cash reserve, explain the outcome, and investigate the controls behind the numbers.</p></div>
+      <div class="exports"><button id="csv">Download forecast CSV</button><button id="export" class="primary">Export decision brief</button></div>
+    </section>
+    <section class="metrics" aria-label="Executive cash indicators">
+      <article><small>Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article>
+      <article><small>Week 13 closing cash</small><strong id="close"></strong><span id="closediff"></span></article>
+      <article><small>Cash reserve breaches</small><strong id="breaches"></strong><span>Weeks below $15,000</span></article>
+      <article><small>Deferred supplier liability</small><strong id="deferred"></strong><span>Due after week 13</span></article>
+    </section>
+    <section class="workspace" id="forecast-section" aria-label="Scenario analysis">
+      <article class="panel">
+        <h2>13-week cash forecast</h2>
+        <p>Weekly closing cash relative to baseline and reserve.</p>
+        <div class="legend"><span><i class="base"></i> Baseline</span><span><i class="scenario"></i> Scenario</span><span><i class="threshold"></i> Reserve</span></div>
+        <svg id="chart" role="img" aria-label="Weekly closing cash comparison. Exact values in the table below." viewBox="0 0 620 260"></svg>
+        <label class="week-label" for="week">Inspect week <select id="week"></select></label>
+        <p id="week-summary" aria-live="polite"></p>
+        <details><summary>View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table"><table><thead><tr><th scope="col">Week</th><th scope="col">Opening</th><th scope="col">Receipts</th><th scope="col">Suppliers</th><th scope="col">Opex</th><th scope="col">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
+      </article>
+      <article class="panel decision">
+        <h2>Decision lab</h2>
+        <label for="challenge">Business challenge</label>
+        <select id="challenge"></select>
+        <p id="mission" class="mission" role="status"></p>
+        <label for="collections">Accelerate collections <output id="collections-value" for="collections">0%</output></label>
+        <input id="collections" type="range" min="0" max="40" value="0">
+        <small>Move eligible receipts one week earlier.</small>
+        <label for="cost">Reduce operating costs <output id="cost-value" for="cost">0%</output></label>
+        <input id="cost" type="range" min="0" max="20" value="0">
+        <small>Service and capacity impacts are excluded.</small>
+        <label for="deferral">Defer supplier payments <output id="deferral-value" for="deferral">0%</output></label>
+        <input id="deferral" type="range" min="0" max="30" value="0">
+        <small>Move payments one week later under agreed terms.</small>
+        <div class="actions"><button id="preset">Apply recovery scenario</button><button id="reset">Reset scenario</button></div>
+      </article>
+    </section>
+    <section class="panel advice" aria-labelledby="risk-heading">
+      <h2 id="risk-heading">Risk &amp; next action</h2>
+      <p id="recommendation"></p><p id="summary"></p>
+    </section>
+    <section class="panel section" id="performance">
+      <h2>Budget versus actual</h2>
+      <p>Prior-month synthetic operating results. Positive variance improves operating profit.</p>
+      <p id="budget-summary" class="highlight"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Budget variance table"><table><thead><tr><th scope="col">Account</th><th scope="col">Budget</th><th scope="col">Actual</th><th scope="col">Profit variance</th></tr></thead><tbody id="budget"></tbody></table></div>
+    </section>
+    <section class="controls section" id="controls" aria-label="Financial controls">
+      <article class="panel">
+        <h2>Invoice anomaly review</h2>
+        <p>Investigate duplicate references, missing purchase orders and invoices of $15,000 or more. Flags are review leads. Reviewing an invoice leaves the forecast unchanged.</p>
+        <div id="audit-summary" role="status"></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table"><table><thead><tr><th scope="col">Supplier / reference</th><th scope="col">Amount</th><th scope="col">Finding</th><th scope="col">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
+      </article>
+      <article class="panel">
+        <h2>Bank reconciliation</h2>
+        <p>Apply timing differences to the bank statement and unposted transactions to the ledger. The exercise uses a separate synthetic close.</p>
+        <fieldset><legend>Apply adjustments</legend><div id="adjustments"></div></fieldset>
+        <p id="reconciliation" class="highlight" role="status"></p>
+      </article>
+    </section>
+    <footer>FINCORE · Educational portfolio simulation. All data are fictional. <a href="https://github.com/Amir-dev-stack/fincore/blob/main/docs/CASE-STUDY.md">Read the case study</a></footer>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

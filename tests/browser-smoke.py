@@ -1,36 +1,104 @@
-"""Optional: install Playwright and Chromium in an approved environment. Run from repository root."""
-import json, subprocess, time
+"""Run from the repository root with Playwright and Chromium available."""
+import argparse
+import csv
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 from pathlib import Path
-from playwright.sync_api import sync_playwright
-server = subprocess.Popen(['python', '-m', 'http.server', '8765', '--bind', '127.0.0.1'])
-try:
-    time.sleep(1)
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(url, chromium, screenshots):
+    with sync_playwright() as playwright:
+        options = {"executable_path": chromium} if chromium else {}
+        browser = playwright.chromium.launch(**options)
+        page = browser.new_page(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
         errors = []
-        page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto('http://127.0.0.1:8765/')
-        page.wait_for_function("document.querySelector('#breaches').textContent === '12'")
-        for key, value in [('collections', 40), ('cost', 20), ('deferral', 30)]:
-            page.locator('#' + key).evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));}', value)
-        assert page.locator('#breaches').inner_text() == '0'
-        assert page.locator('#deferred').inner_text() == '$10,200'
-        assert page.locator('#close').inner_text() == '$71,800'
-        page.get_by_role('button', name='Mark reviewed: A01 Northline Logistics').click()
-        assert '1 reviewed' in page.locator('#audit-summary').inner_text()
-        with page.expect_download() as dl:
-            page.get_by_role('button', name='Export decision brief').click()
-        data = json.loads(Path(dl.value.path()).read_text())
-        assert data['scenario']['closing'] == 7180000
-        assert data['reviewedInvoiceIds'] == ['A01']
-        page.get_by_role('button', name='Reset scenario').click()
-        assert page.locator('#breaches').inner_text() == '12'
-        page.set_viewport_size({'width': 375, 'height': 812})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+        page.on("response", lambda response: errors.append(f"{response.status} {response.url}") if response.status >= 400 else None)
+        response = page.goto(url)
+        assert response is not None and response.ok
+        expect(page.locator("#breaches")).to_have_text("12")
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Skip to main content")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main")).to_be_focused()
+        page.locator("#collections").focus()
+        page.keyboard.press("ArrowRight")
+        expect(page.locator("#collections-value")).to_have_text("1%")
+        page.get_by_role("button", name="Apply recovery scenario").click()
+        expect(page.locator("#breaches")).to_have_text("0")
+        expect(page.locator("#deferred")).to_have_text("$10,200")
+        expect(page.locator("#close")).to_have_text("$71,800")
+        page.get_by_label("Inspect week").select_option("13")
+        expect(page.locator("#week-summary")).to_contain_text("$71,800")
+        page.get_by_text("View weekly cash reconciliation").click()
+        expect(page.locator("#forecast tr").last.locator("td").last).to_have_text("$71,800")
+        page.get_by_text("View weekly cash reconciliation").click()
+        if screenshots:
+            screenshots.mkdir(parents=True, exist_ok=True)
+            page.evaluate("scrollTo(0, 0)")
+            page.screenshot(path=screenshots / "dashboard.png")
+        page.get_by_label("Business challenge").select_option("terms")
+        expect(page.locator("#mission")).to_contain_text("Challenge open")
+        page.get_by_role("button", name="Apply recovery scenario").click()
+        expect(page.locator("#mission")).to_contain_text("Challenge met")
+        expect(page.locator("#budget-summary")).to_contain_text("$9,400 actual")
+        expect(page.locator("#budget-summary")).to_contain_text("-$14,600 variance")
+        page.get_by_role("button", name="Mark reviewed: A01 Northline Logistics").click()
+        expect(page.get_by_role("button", name="Reviewed: A01 Northline Logistics")).to_be_focused()
+        expect(page.locator("#audit-summary")).to_contain_text("1 reviewed")
+        for checkbox in page.get_by_role("checkbox").all():
+            checkbox.check()
+        expect(page.locator("#reconciliation")).to_have_text("Bank $44,000 · Ledger $44,000 · Balanced")
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Export decision brief").click()
+        report = json.loads(Path(download.value.path()).read_text())
+        assert report["scenario"]["closing"] == 5752000
+        assert report["reconciliation"]["difference"] == 0
+        assert report["budget"]["variance"] == -1460000
+        assert report["challenge"]["met"]
+        assert report["reviewedInvoiceIds"] == ["A01"]
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Download forecast CSV").click()
+        with Path(download.value.path()).open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        assert len(rows) == 13
+        assert rows[-1]["closing_usd"] == "57520.00"
+        assert rows[-1]["baseline_closing_usd"] == "14000.00"
+        if screenshots:
+            page.locator("#controls").screenshot(path=screenshots / "controls.png")
+        page.get_by_role("button", name="Reset scenario").click()
+        expect(page.locator("#breaches")).to_have_text("12")
+        page.set_viewport_size({"width": 375, "height": 812})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#preset").evaluate("(button) => getComputedStyle(button).transitionDuration === '0s'")
+        if screenshots:
+            page.evaluate("scrollTo(0, 0)")
+            page.screenshot(path=screenshots / "mobile.png")
         assert not errors, errors
         browser.close()
-        print('Browser smoke checks passed.')
-finally:
-    server.terminate()
-    server.wait()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chromium")
+    parser.add_argument("--url")
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    if args.url:
+        check(args.url, args.chromium, args.screenshots)
+    else:
+        handler = functools.partial(SimpleHTTPRequestHandler, directory=Path(__file__).resolve().parents[1])
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                check(f"http://127.0.0.1:{server.server_port}/", args.chromium, args.screenshots)
+            finally:
+                server.shutdown()
+                thread.join()
+    print("Browser smoke checks passed.")

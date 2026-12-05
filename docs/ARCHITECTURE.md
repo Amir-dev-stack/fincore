@@ -17,3 +17,18 @@ Whole integer percentages: collections 0–40, costs 0–20, deferral 0–30. In
 ## Decision records
 ADR-001: static-first rather than mandatory React/FastAPI/PostgreSQL to fit two weeks and $0. Codex may supersede with documented benefit without risking release.
 ADR-002: deterministic finance rules rather than generative AI; optional AI only after accurate core results and release quality. Codex can improve all architecture and models under AGENTS.md.
+
+## ADR-003: Extend the static workspace for the 24-hour MVP
+
+Keep the original cash fixture and scenario engine in `model.mjs`. Add `analytics.mjs` for deterministic budget variance, challenge scoring, and bank reconciliation. The app works on a static hosting subpath using only relative asset URLs. All financial fixtures are fictional, local, and inspectable. CSS and the chart use system fonts and original markup.
+
+| View | Calculation and boundary |
+| --- | --- |
+| Cash forecast | Weekly opening plus receipts less suppliers and operating costs. Supplier amounts moved out of week 13 remain a week 14 liability. |
+| Budget variance | Actual less plan for revenue. Plan less actual for costs. The sum equals actual less budget operating profit. Prior-month accrual results are separate from the 13-week cash forecast. |
+| Bank reconciliation | Apply deposits in transit and outstanding payments to the bank side. Apply unposted fees and interest to the book side. Difference equals adjusted bank less adjusted ledger. This exercise is separate from forecast cash. |
+| Invoice review | Normalized vendor and number detect duplicate candidates. Separate checks flag missing POs and values of at least $15,000. Review status is local to the tab. |
+| Challenge and risk | Challenge scoring checks each weekly close against the reserve and enforces the selected spending cap. The recommendation explains the largest reserve gap or the remaining deferred obligation. |
+| Exports | JSON records live inputs, integer-cent model output, challenge status, budget variance and control decisions. CSV reports the 13 weeks in USD to two decimal places. |
+
+The preset is an illustrative policy combination. Collection and payment timing conserve amounts, while modeled operating cuts reduce forecast costs. Service impacts, supplier acceptance, and forecast probability are outside the fixture.
