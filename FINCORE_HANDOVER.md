@@ -4,7 +4,7 @@
 Read AGENTS.md, this handover, FINCORE_PROJECT_MEMORY.md, docs/STATUS.md, docs/DEVELOPMENT-NOTES.md, SECURITY.md and issues #2–#5. Check git status, current branch and head, open assignments and actual tool access. Preserve existing work; avoid duplicate claims.
 
 ## Current state
-Public starter repository initialized. Active static-first architecture, financial simulator, invoice review and automated test source committed. Historical starter model evidence: 5/5 tests and 26,691 policy combinations; rerun against exact current head. Browser execution, security checks, Codex runtime and public deployment require verification. Coordination policies added; not evidence of a running autonomous agent.
+Public starter repository initialized. Active static-first architecture, financial simulator, invoice review, bounded decision search, sourced World Bank pulse and automated test source committed. Current evidence: 11/11 Node tests and 26,691 policy combinations; rerun against exact current head. Hosted Chromium, Firefox and WebKit checks and public Pages deployment are verified. The active Codex heartbeat `fincore-health-review` performs daily evidence-based review without silently pushing changes; the saved FINCORE cloud environment is ready/runnable, but no separate remote development run receipt is claimed.
 
 ## FINCORE_HANDOFF_V1 template
 - UTC timestamp, task ID, agent/session and execution environment

@@ -4,7 +4,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 ## Verified local checks
 
-- `node --test tests/*.test.mjs` passed all nine tests, including every valid combination of the three policy inputs.
+- `node --test tests/*.test.mjs` passed all 11 tests, including every valid combination of the three policy inputs and the public-data provenance/missing-value test.
 - `node --check app.mjs` passed.
 - The browser smoke suite covers load and console errors, keyboard navigation, an accessibility-tree snapshot of the main workspace, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
@@ -28,13 +28,13 @@ Review state and policies live in the browser tab. No authentication, write-back
 
 ## Security release evidence
 
-At current head `f94c033`, the security checks completed with these results. Credential-pattern scanning found no matches in project files and no tracked environment or key files. No runtime dependency manifest exists. The workflow declares `contents: read` and has no write token. The DOM review found one fixed-template SVG `innerHTML` sink with numeric, source-controlled values and no `eval` or dynamic code execution. The nine model tests, malformed-input checks, local Chrome smoke suite, and hosted Chromium, Firefox, and WebKit matrix passed. The live HTTPS demo returned 200, served HSTS, and published the self-only CSP meta policy. GitHub Pages response-header controls such as CSP response headers and `frame-ancestors` remain outside repository control and are not claimed.
+At public-data feature commit `15aae75` (with later documentation-only commits on `main`), the security checks completed with these results. Credential-pattern scanning found no matches in project files and no tracked environment or key files. No runtime dependency manifest exists. The workflow declares `contents: read` and has no write token. The DOM review found one fixed-template SVG `innerHTML` sink with numeric, source-controlled values and no `eval` or dynamic code execution. The 11 model/public-data tests, malformed-input checks, and hosted Chromium, Firefox, and WebKit matrix passed. The live HTTPS demo returned 200, served HSTS, and published the self-only CSP meta policy. GitHub Pages response-header controls such as CSP response headers and `frame-ancestors` remain outside repository control and are not claimed.
 
 GitHub Pages can serve the root of `main` directly. Keep relative asset links and `.nojekyll`. After any deployment, verify the public URL over HTTPS and run `python tests/browser-smoke.py --browser chromium --executable /usr/bin/chromium --url <public-url>`.
 
 ### Publication checkpoint
 
-The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The latest Pages deployment completed for commit `3151480`. The [cross-browser hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570950203) passed its nine Node model tests and Chromium, Firefox, and WebKit browser checks. Public HTTPS returned 200 without sign-in. Autonomous cloud development requires a separate verified Codex run.
+The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The latest verified Pages deployment is run [47574559971](https://github.com/Amir-dev-stack/fincore/actions/runs/47574559971) for `90e9288`; hosted acceptance run [47574560344](https://github.com/Amir-dev-stack/fincore/actions/runs/47574560344) passed Chromium, Firefox and WebKit. Public HTTPS returned 200 without sign-in and includes the public-data pulse. The Codex heartbeat `fincore-health-review` is active for daily evidence-based review; it does not silently push changes. The saved FINCORE cloud environment is ready/runnable with `main` mounted, but no separate remote development run receipt is claimed.
 
 The Windows development checkout is `C:\Users\PC\source\FINCORE`. The separately registered Codex folder under Documents refused file creation and is not the checkout. Use the development checkout or clone public `main` into a writable directory. Keep Git configuration project-scoped.
 
