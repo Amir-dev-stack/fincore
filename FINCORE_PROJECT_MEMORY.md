@@ -23,3 +23,6 @@ Owner approved the proposed opportunity discovery, decision evaluation, cross-fu
 
 ## D08 — Bilingual product requirement
 Owner requests user-selectable English and Polish. See docs/LOCALIZATION.md. Full UI localization, localized reports and validated bilingual AI are development requirements; implementation pending. Locale changes presentation, not currency or financial calculations.
+
+## D09 — Specialized workspace differentiation approved
+Owner approves distinguishing FINCORE from general-purpose chat through curated data, tested financial tools, connected workflows, opportunity screening, reproducible decisions and outcome measurement. See docs/BUSINESS-VALUE.md. Comparative advantages must be supported by actual evidence; implementation and benchmarking remain pending. Existing authorization boundaries unchanged.
