@@ -33,6 +33,10 @@ def check(url, browser_name, executable, screenshots):
         assert "Financial controls" in accessibility_snapshot
         expect(page.locator("#public-data-grid article")).to_have_count(3)
         expect(page.locator("#public-data-grid")).to_have_attribute("data-provider", "World Bank")
+        expect(page.locator("#directory-source-count")).to_contain_text("248 countries/areas")
+        page.locator("#country-search").fill("Ghana")
+        expect(page.locator("#country-results li")).to_have_count(1)
+        expect(page.locator("#country-results")).to_contain_text("GHA")
         page.locator("#ask-question").fill("What is inflation in Poland?")
         page.get_by_role("button", name="Ask").click()
         expect(page.locator("#ask-answer")).to_be_visible()

@@ -2,6 +2,7 @@ import {audit, baselinePolicy, findFeasiblePolicies, reserve, simulate} from './
 import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from './analytics.mjs';
 import {publicDataDefinitions, publicDataRows, publicDataSnapshot} from './public-data.mjs';
 import {answerQuestion, modelCard} from './ai-intelligence.mjs';
+import {globalDirectoryMetadata, searchGlobalDirectory} from './global-directory.mjs';
 
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
@@ -66,6 +67,31 @@ function renderPublicData() {
     grid.append(card);
   }
   grid.dataset.provider = publicDataSnapshot.provider;
+}
+
+function renderDirectory(query = '') {
+  const results = searchGlobalDirectory(query, query.trim() ? 20 : 8);
+  const observed = new Set(publicDataSnapshot.records
+    .filter(record => Object.keys(publicDataDefinitions).some(metric => record[metric] != null))
+    .map(record => record.code));
+  const list = byId('country-results');
+  list.replaceChildren();
+  for (const entry of results) {
+    const item = document.createElement('li');
+    const name = document.createElement('strong');
+    name.textContent = entry.name;
+    const code = document.createElement('span');
+    code.textContent = `ISO ${entry.alpha3} · M49 ${entry.m49} · ${entry.region || 'Region not assigned'}`;
+    const coverage = document.createElement('span');
+    coverage.textContent = observed.has(entry.alpha3) ? 'World Bank pulse: observation available' : 'Directory entry · no checked-in pulse observation';
+    coverage.className = observed.has(entry.alpha3) ? 'coverage available' : 'coverage';
+    item.append(name, code, coverage);
+    list.append(item);
+  }
+  byId('directory-status').textContent = results.length
+    ? `Showing ${results.length} ${query.trim() ? 'matching' : 'baseline'} entries.`
+    : 'No baseline entry matches that search.';
+  byId('directory-source-count').textContent = `UN M49 baseline: ${globalDirectoryMetadata.count} countries/areas · World Bank pulse records: ${publicDataSnapshot.records.length}`;
 }
 
 function renderAskResult(result) {
@@ -285,7 +311,9 @@ byId('ask-example').addEventListener('click', () => {
   byId('ask-question').value = 'What is inflation in Poland?';
   askFincore();
 });
+byId('country-search').addEventListener('input', event => renderDirectory(event.target.value));
 renderPublicData();
+renderDirectory();
 renderScenario();
 renderAudit();
 renderBudget();

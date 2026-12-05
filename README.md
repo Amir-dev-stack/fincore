@@ -1,6 +1,6 @@
 # FINCORE | Virtual CFO
 
-FINCORE is an interactive finance portfolio project. Take the CFO seat at fictional Meridian Distribution, protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. The CFO model is synthetic and denominated in USD; a separate, versioned World Bank pulse adds clearly sourced public indicators, and Ask FINCORE provides a browser-local model-assisted evidence workflow.
+FINCORE is an interactive finance portfolio project. Explore a worldwide country directory and sourced public indicators, then take the CFO seat at fictional Meridian Distribution to protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. The CFO model is synthetic and denominated in USD; Ask FINCORE provides a browser-local model-assisted evidence workflow.
 
 [Open the live Virtual CFO demo](https://amir-dev-stack.github.io/fincore/) · [Automated acceptance checks](https://github.com/Amir-dev-stack/fincore/actions/workflows/acceptance.yml)
 

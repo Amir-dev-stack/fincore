@@ -17,6 +17,7 @@
       <a href="#main">Overview</a>
       <a href="#forecast-section">Cash forecast</a>
       <a href="#ask-fincore">Ask FINCORE</a>
+      <a href="#global-explorer">Country explorer</a>
       <a href="#performance">Budget performance</a>
       <a href="#controls">Financial controls</a>
     </nav>
@@ -77,6 +78,15 @@
       <p>Versioned World Bank indicators are shown separately from the fictional CFO simulation. Missing observations remain blank.</p>
       <div id="public-data-grid" class="metrics" aria-live="polite"></div>
       <small>Snapshot period 2025 · retrieved 2026-12-05 · <a href="https://data.worldbank.org/">World Bank source</a></small>
+    </section>
+    <section class="panel section" id="global-explorer" aria-labelledby="global-explorer-heading">
+      <h2 id="global-explorer-heading">Worldwide country directory</h2>
+      <p>Search the UN M49 country/area baseline. Every entry is searchable even when this release has no matching World Bank observation; unavailable is never treated as zero.</p>
+      <label for="country-search">Search by country, area or ISO code</label>
+      <input id="country-search" type="search" maxlength="80" autocomplete="off" placeholder="Try Ghana, GHA or United States">
+      <p id="directory-status" role="status" aria-live="polite"></p>
+      <ul id="country-results" class="country-results"></ul>
+      <small><span id="directory-source-count"></span> · <a href="https://unstats.un.org/unsd/methodology/m49/overview/">UN M49 source</a></small>
     </section>
     <section class="panel section ask" id="ask-fincore" aria-labelledby="ask-heading">
       <div class="ask-heading">

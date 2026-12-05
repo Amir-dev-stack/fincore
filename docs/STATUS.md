@@ -1,6 +1,6 @@
 # MVP status and handover
 
-The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, a bounded feasible-plan search, a versioned World Bank public-data pulse, a browser-local model-assisted Ask FINCORE workflow, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
+The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, a bounded feasible-plan search, a versioned worldwide World Bank public-data pulse joined to the UN M49 directory, a browser-local model-assisted Ask FINCORE workflow, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
 
 ## Verified local checks
 
@@ -11,6 +11,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 - The decision search is covered by a deterministic model test and the browser smoke workflow. It searches the selected challenge's tested policy grid, preserves integer-cent reconciliation, and includes the selected result in the JSON decision brief.
 - The public-data snapshot is covered by a provenance and missing-value test, a source dictionary, and a reproducible build-time fetch script. It remains separate from synthetic CFO data and makes no real-time claim.
 - Ask FINCORE is covered by model metadata, grounded-answer, citation, missing-value, unsupported-input and prompt-injection tests. The project-authored local model has 310 smoothed token parameters, a 240-character input cap, no network access and a measured mean classification time of 0.0068 ms in the Node benchmark; deterministic tools produce the financial values.
+- The worldwide directory contains 248 deduplicated UN M49 country/area entries. The 2025 World Bank snapshot has 185 non-missing GDP-growth records, 168 non-missing inflation records and 181 non-missing unemployment records; missing observations remain explicit `null` values. The ingestion scripts verify pagination, stable ISO/M49 identifiers and official-source provenance.
 
 ## Project memory
 

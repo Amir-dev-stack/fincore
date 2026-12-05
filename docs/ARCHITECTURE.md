@@ -32,6 +32,7 @@ Keep the original cash fixture and scenario engine in `model.mjs`. Add `analytic
 | Challenge and risk | Challenge scoring checks each weekly close against the reserve and enforces the selected spending cap. The recommendation explains the largest reserve gap or the remaining deferred obligation. |
 | Decision search | Enumerate the tested integer policy grid within validated reserve and challenge limits. Rank feasible plans by fewer timing changes, strongest reserve, lower deferred liability and deterministic policy tie-breakers. Report no plan when the constraints are infeasible. |
 | Public-data pulse | Render a versioned World Bank snapshot with provider, period, indicator definitions and missing values preserved. Keep public observations separate from synthetic scenario calculations. |
+| Worldwide directory | Use the versioned UN M49 baseline as the searchable country/area spine. Attach only verified observations; show directory-only entries and coverage gaps without substituting zero. |
 | Ask FINCORE | Run a project-authored local intent model over a bounded question, then route to allowlisted deterministic evidence tools. Display model confidence, abstain on unsupported requests and cite every grounded source. |
 | Exports | JSON records live inputs, integer-cent model output, challenge status, budget variance, selected decision-search result and control decisions. CSV reports the 13 weeks in USD to two decimal places. |
 

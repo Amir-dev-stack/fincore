@@ -132,7 +132,7 @@ function worldBankEvidence(snapshot, record, metric) {
   return {
     sourceId: `${record.code}-${definition.indicator}-${snapshot.period}`,
     label: `World Bank · ${record.country} · ${snapshot.period}`,
-    url: snapshot.sourceUrl,
+    url: definition.sourceUrl,
     indicator: definition.indicator,
     period: snapshot.period,
     claim: `${definition.label} (${definition.unit})`
@@ -179,8 +179,9 @@ export function answerQuestion({question, snapshot = publicDataSnapshot, scenari
     const values = snapshot.records.filter(record => record[metric] != null).map(record => ({record, value: record[metric]}));
     if (!values.length) return {mode: 'fallback', answer: `No ${definition.label.toLocaleLowerCase('en-US')} values are available in this snapshot.`, evidence: [], followUps: ['Compare GDP growth across countries'], classification};
     const highest = values.reduce((best, item) => item.value > best.value ? item : best);
-    const evidence = values.map(item => worldBankEvidence(snapshot, item.record, metric));
-    return {mode: 'grounded', answer: `${highest.record.country} has the highest ${definition.label.toLocaleLowerCase('en-US')} in the ${snapshot.period} comparison at ${highest.value.toFixed(1)}%.`, evidence, followUps: ['What is inflation in Poland?', 'Will the cash forecast breach the reserve?'], classification};
+    const evidence = [worldBankEvidence(snapshot, highest.record, metric)];
+    evidence[0].claim = `${definition.label} highest value; compared ${values.length} non-missing records`;
+    return {mode: 'grounded', answer: `${highest.record.country} has the highest ${definition.label.toLocaleLowerCase('en-US')} in the ${snapshot.period} comparison at ${highest.value.toFixed(1)}%.`, evidence, coverage: {comparableRecords: values.length, totalRecords: snapshot.records.length}, followUps: ['What is inflation in Poland?', 'Will the cash forecast breach the reserve?'], classification};
   }
   if (classification.label === 'cfo.reserve') {
     if (!scenario || !baseline) return {mode: 'fallback', answer: 'The synthetic forecast is not available in this session.', evidence: [], followUps: ['Find a feasible recovery plan'], classification};

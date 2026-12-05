@@ -27,8 +27,9 @@ test('grounded public answer cites the matching indicator and preserves missing 
 
 test('comparison and synthetic decision answers remain deterministic', () => {
   const comparison = answerQuestion({question: 'Which country has highest GDP growth?', snapshot: publicDataSnapshot, scenario, baseline, challenge});
-  assert.match(comparison.answer, /Poland/);
-  assert.equal(comparison.evidence.length, 3);
+  assert.match(comparison.answer, /Guyana/);
+  assert.equal(comparison.evidence.length, 1);
+  assert.equal(comparison.coverage.comparableRecords, 185);
   const reserve = answerQuestion({question: 'Will the cash forecast breach the reserve?', snapshot: publicDataSnapshot, scenario, baseline, challenge});
   assert.match(reserve.answer, /12 weeks/);
   assert.equal(reserve.evidence[0].sourceId, 'meridian-synthetic-model');
