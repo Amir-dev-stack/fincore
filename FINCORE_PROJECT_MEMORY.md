@@ -20,3 +20,6 @@ Owner explicitly approved the FINCORE development and coordination plan. Canonic
 
 ## D07 — Business value extension approved
 Owner approved the proposed opportunity discovery, decision evaluation, cross-functional value and measurement-loop direction. See docs/BUSINESS-VALUE.md. This extends existing modules; it does not authorize private data ingestion, paid services, other-project changes or security exceptions. Implementation and verification remain pending.
+
+## D08 — Bilingual product requirement
+Owner requests user-selectable English and Polish. See docs/LOCALIZATION.md. Full UI localization, localized reports and validated bilingual AI are development requirements; implementation pending. Locale changes presentation, not currency or financial calculations.
