@@ -6,7 +6,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 - `node --test tests/*.test.mjs` passed all nine tests, including every valid combination of the three policy inputs.
 - `node --check app.mjs` passed.
-- Chromium smoke covers load and console errors, keyboard navigation, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport.
+- The browser smoke suite covers load and console errors, keyboard navigation, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
 
 ## Project memory
@@ -19,18 +19,18 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 ## Known scope limits
 
-Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history beyond the current-month plan and two actual periods. Check Firefox, WebKit and assistive technology in a subsequent compatibility pass.
+Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history beyond the current-month plan and two actual periods. Assistive technology verification remains open.
 
 ## Release handover
 
-GitHub Pages can serve the root of `main` directly. Keep relative asset links and `.nojekyll`. After any deployment, verify the public URL over HTTPS and run `python tests/browser-smoke.py --chromium /usr/bin/chromium --url <public-url>`.
+GitHub Pages can serve the root of `main` directly. Keep relative asset links and `.nojekyll`. After any deployment, verify the public URL over HTTPS and run `python tests/browser-smoke.py --browser chromium --executable /usr/bin/chromium --url <public-url>`.
 
 ### Publication checkpoint
 
-The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The [initial Pages deployment](https://github.com/Amir-dev-stack/fincore/actions/runs/47570296814) succeeded for commit `12430fd`. The [first hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570266392) passed its Node model and Chromium browser checks. Public HTTPS returned 200 without sign-in. Pages and hosted acceptance use GitHub's public-repository infrastructure. The hosted workflow verifies changes and captures screenshots. Autonomous cloud development requires a separate verified Codex run.
+The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The latest Pages deployment succeeded for commit `b5cd5eb`. The [latest hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570540057) passed its nine Node model tests and Chromium browser checks. Public HTTPS returned 200 without sign-in. The hosted workflow now runs the browser suite across Chromium, Firefox and WebKit. Autonomous cloud development requires a separate verified Codex run.
 
 The Windows development checkout is `C:\Users\PC\source\FINCORE`. The separately registered Codex folder under Documents refused file creation and is not the checkout. Use the development checkout or clone public `main` into a writable directory. Keep Git configuration project-scoped.
 
 ### Next development task
 
-Add WebKit and Firefox checks and verify screen-reader navigation. Consider unit volume and pricing fixtures for a revenue bridge after compatibility checks. Keep the recruiter demo available while improvements go through review. To recover the live site, identify the last green revision in Actions, revert the failing change on `main`, and run the public smoke suite after Pages redeploys.
+Verify screen-reader navigation. Consider unit volume and pricing fixtures for a revenue bridge after compatibility checks. Keep the recruiter demo available while improvements go through review. To recover the live site, identify the last green revision in Actions, revert the failing change on `main`, and run the public smoke suite after Pages redeploys.

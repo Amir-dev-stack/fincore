@@ -10,6 +10,10 @@ permissions:
 
 jobs:
   acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,8 +26,8 @@ jobs:
           python-version: '3.12'
       - run: node --test tests/*.test.mjs
       - run: pip install playwright==1.65.3
-      - run: python -m playwright install --with-deps chromium
-      - run: python tests/browser-smoke.py --screenshots acceptance-screenshots
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/browser-smoke.py --browser ${{ matrix.browser }} --screenshots acceptance-screenshots/${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         with:
           name: fincore-screenshots

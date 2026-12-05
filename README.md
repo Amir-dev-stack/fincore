@@ -24,10 +24,10 @@ python -m http.server 3000 --bind 127.0.0.1
 node --test tests/*.test.mjs
 ```
 
-Open port 3000 in a modern browser. The Chromium smoke suite requires Python Playwright and a compatible Chromium installation. Use `--chromium` to select an existing browser, or omit it to use Playwright's bundled Chromium.
+Open port 3000 in a modern browser. The browser smoke suite requires Python Playwright and a compatible browser installation. It supports Chromium, Firefox and WebKit.
 
 ```sh
-python tests/browser-smoke.py --chromium /usr/bin/chromium
+python tests/browser-smoke.py --browser chromium --executable /usr/bin/chromium
 ```
 
 [Architecture and formulas](docs/ARCHITECTURE.md) · [Release roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Status and handover](docs/STATUS.md)

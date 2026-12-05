@@ -10,10 +10,11 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 
-def check(url, chromium, screenshots):
+def check(url, browser_name, executable, screenshots):
     with sync_playwright() as playwright:
-        options = {"executable_path": chromium} if chromium else {}
-        browser = playwright.chromium.launch(**options)
+        browser_type = getattr(playwright, browser_name)
+        options = {"executable_path": executable} if executable else {}
+        browser = browser_type.launch(**options)
         page = browser.new_page(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -92,19 +93,20 @@ def check(url, chromium, screenshots):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--chromium")
+    parser.add_argument("--browser", choices=("chromium", "firefox", "webkit"), default="chromium")
+    parser.add_argument("--executable")
     parser.add_argument("--url")
     parser.add_argument("--screenshots", type=Path)
     args = parser.parse_args()
     if args.url:
-        check(args.url, args.chromium, args.screenshots)
+        check(args.url, args.browser, args.executable, args.screenshots)
     else:
         handler = functools.partial(SimpleHTTPRequestHandler, directory=Path(__file__).resolve().parents[1])
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
-                check(f"http://127.0.0.1:{server.server_port}/", args.chromium, args.screenshots)
+                check(f"http://127.0.0.1:{server.server_port}/", args.browser, args.executable, args.screenshots)
             finally:
                 server.shutdown()
                 thread.join()
