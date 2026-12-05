@@ -30,35 +30,35 @@
       <div class="exports"><button id="csv" data-i18n="button.csv">Download forecast CSV</button><button id="export" class="primary" data-i18n="button.export">Export decision brief</button></div>
     </section>
     <section class="metrics" aria-label="Executive cash indicators">
-      <article><small>Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article>
-      <article><small>Week 13 closing cash</small><strong id="close"></strong><span id="closediff"></span></article>
-      <article><small>Cash reserve breaches</small><strong id="breaches"></strong><span>Weeks below $15,000</span></article>
-      <article><small>Deferred supplier liability</small><strong id="deferred"></strong><span>Due after week 13</span></article>
+      <article><small data-i18n="metric.low">Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article>
+      <article><small data-i18n="metric.close">Week 13 closing cash</small><strong id="close"></strong><span id="closediff"></span></article>
+      <article><small data-i18n="metric.breaches">Cash reserve breaches</small><strong id="breaches"></strong><span data-i18n="metric.breachHelp">Weeks below $15,000</span></article>
+      <article><small data-i18n="metric.deferred">Deferred supplier liability</small><strong id="deferred"></strong><span data-i18n="metric.deferredHelp">Due after week 13</span></article>
     </section>
     <section class="workspace" id="forecast-section" aria-label="Scenario analysis" data-i18n-aria-label="section.scenario">
       <article class="panel">
         <h2 data-i18n="section.forecast">13-week cash forecast</h2>
         <p data-i18n="section.forecastHelp">Weekly closing cash relative to baseline and reserve.</p>
-        <div class="legend"><span><i class="base"></i> Baseline</span><span><i class="scenario"></i> Scenario</span><span><i class="threshold"></i> Reserve</span></div>
+        <div class="legend"><span><i class="base"></i> <span data-i18n="forecast.baseline">Baseline</span></span><span><i class="scenario"></i> <span data-i18n="forecast.scenario">Scenario</span></span><span><i class="threshold"></i> <span data-i18n="forecast.reserve">Reserve</span></span></div>
         <svg id="chart" role="img" aria-label="Weekly closing cash comparison. Exact values in the table below." viewBox="0 0 620 260"></svg>
-        <label class="week-label" for="week">Inspect week <select id="week"></select></label>
+        <label class="week-label" for="week"><span data-i18n="forecast.inspect">Inspect week</span> <select id="week"></select></label>
         <p id="week-summary" aria-live="polite"></p>
-        <details><summary>View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table"><table><thead><tr><th scope="col">Week</th><th scope="col">Opening</th><th scope="col">Receipts</th><th scope="col">Suppliers</th><th scope="col">Opex</th><th scope="col">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
+        <details><summary data-i18n="forecast.view">View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table"><table><thead><tr><th scope="col" data-i18n="forecast.table.week">Week</th><th scope="col" data-i18n="forecast.table.opening">Opening</th><th scope="col" data-i18n="forecast.table.receipts">Receipts</th><th scope="col" data-i18n="forecast.table.suppliers">Suppliers</th><th scope="col" data-i18n="forecast.table.opex">Opex</th><th scope="col" data-i18n="forecast.table.closing">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
       </article>
       <article class="panel decision">
         <h2 data-i18n="section.decision">Decision lab</h2>
-        <label for="challenge">Business challenge</label>
+        <label for="challenge" data-i18n="challenge.label">Business challenge</label>
         <select id="challenge"></select>
         <p id="mission" class="mission" role="status"></p>
-        <label for="collections">Accelerate collections <output id="collections-value" for="collections">0%</output></label>
+        <label for="collections"><span data-i18n="slider.collections">Accelerate collections</span> <output id="collections-value" for="collections">0%</output></label>
         <input id="collections" type="range" min="0" max="40" value="0">
-        <small>Move eligible receipts one week earlier.</small>
-        <label for="cost">Reduce operating costs <output id="cost-value" for="cost">0%</output></label>
+        <small data-i18n="slider.collectionsHelp">Move eligible receipts one week earlier.</small>
+        <label for="cost"><span data-i18n="slider.cost">Reduce operating costs</span> <output id="cost-value" for="cost">0%</output></label>
         <input id="cost" type="range" min="0" max="20" value="0">
-        <small>Service and capacity impacts are excluded.</small>
-        <label for="deferral">Defer supplier payments <output id="deferral-value" for="deferral">0%</output></label>
+        <small data-i18n="slider.costHelp">Service and capacity impacts are excluded.</small>
+        <label for="deferral"><span data-i18n="slider.deferral">Defer supplier payments</span> <output id="deferral-value" for="deferral">0%</output></label>
         <input id="deferral" type="range" min="0" max="30" value="0">
-        <small>Move payments one week later under agreed terms.</small>
+        <small data-i18n="slider.deferralHelp">Move payments one week later under agreed terms.</small>
         <div class="actions"><button id="preset" data-i18n="button.recovery">Apply recovery scenario</button><button id="reset" data-i18n="button.reset">Reset scenario</button></div>
       </article>
       <article class="panel decision">
@@ -108,35 +108,35 @@
     </section>
     <section class="panel section" id="performance">
       <h2 data-i18n="section.performance">Budget versus actual</h2>
-      <p>Prior-month synthetic operating results. Positive variance improves operating profit.</p>
+      <p data-i18n="budget.description">Prior-month synthetic operating results. Positive variance improves operating profit.</p>
       <p id="budget-summary" class="highlight"></p>
       <p id="budget-driver"></p>
       <details>
-        <summary>Compare income statements</summary>
+        <summary data-i18n="budget.compare">Compare income statements</summary>
         <div class="scroll" tabindex="0" role="region" aria-label="Synthetic income statement comparison">
           <table>
-            <thead><tr><th scope="col">Period</th><th scope="col">Revenue</th><th scope="col">Cost of sales</th><th scope="col">Gross profit</th><th scope="col">Operating expenses</th><th scope="col">Operating profit</th><th scope="col">Gross margin</th><th scope="col">Operating margin</th></tr></thead>
+            <thead><tr><th scope="col" data-i18n="budget.table.period">Period</th><th scope="col" data-i18n="budget.table.revenue">Revenue</th><th scope="col" data-i18n="budget.table.cost">Cost of sales</th><th scope="col" data-i18n="budget.table.gross">Gross profit</th><th scope="col" data-i18n="budget.table.opex">Operating expenses</th><th scope="col" data-i18n="budget.table.operating">Operating profit</th><th scope="col" data-i18n="budget.table.grossMargin">Gross margin</th><th scope="col" data-i18n="budget.table.operatingMargin">Operating margin</th></tr></thead>
             <tbody id="income-statement"></tbody>
           </table>
         </div>
       </details>
-      <div class="scroll" tabindex="0" role="region" aria-label="Budget variance table"><table><thead><tr><th scope="col">Account</th><th scope="col">Budget</th><th scope="col">Actual</th><th scope="col">Profit variance</th></tr></thead><tbody id="budget"></tbody></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Budget variance table"><table><thead><tr><th scope="col" data-i18n="budget.table.account">Account</th><th scope="col" data-i18n="budget.table.budget">Budget</th><th scope="col" data-i18n="budget.table.actual">Actual</th><th scope="col" data-i18n="budget.table.variance">Profit variance</th></tr></thead><tbody id="budget"></tbody></table></div>
     </section>
     <section class="controls section" id="controls" aria-label="Financial controls">
       <article class="panel">
         <h2 data-i18n="section.invoice">Invoice anomaly review</h2>
-        <p>Investigate duplicate references, missing purchase orders and invoices of $15,000 or more. Flags are review leads. Reviewing an invoice leaves the forecast unchanged.</p>
+        <p data-i18n="controls.auditHelp">Investigate duplicate references, missing purchase orders and invoices of $15,000 or more. Flags are review leads. Reviewing an invoice leaves the forecast unchanged.</p>
         <div id="audit-summary" role="status"></div>
-        <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table"><table><thead><tr><th scope="col">Supplier / reference</th><th scope="col">Amount</th><th scope="col">Finding</th><th scope="col">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table"><table><thead><tr><th scope="col" data-i18n="controls.supplier">Supplier / reference</th><th scope="col" data-i18n="controls.amount">Amount</th><th scope="col" data-i18n="controls.finding">Finding</th><th scope="col" data-i18n="controls.action">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
       </article>
       <article class="panel">
         <h2 data-i18n="section.reconciliation">Bank reconciliation</h2>
-        <p>Apply timing differences to the bank statement and unposted transactions to the ledger. The exercise uses a separate synthetic close.</p>
-        <fieldset><legend>Apply adjustments</legend><div id="adjustments"></div></fieldset>
+        <p data-i18n="controls.reconcileHelp">Apply timing differences to the bank statement and unposted transactions to the ledger. The exercise uses a separate synthetic close.</p>
+        <fieldset><legend data-i18n="controls.adjustments">Apply adjustments</legend><div id="adjustments"></div></fieldset>
         <p id="reconciliation" class="highlight" role="status"></p>
       </article>
     </section>
-    <footer>FINCORE · Educational portfolio simulation. All data are fictional. <a href="https://github.com/Amir-dev-stack/fincore/blob/main/docs/CASE-STUDY.md">Read the case study</a></footer>
+    <footer><span data-i18n="footer">FINCORE · Educational portfolio simulation. All data are fictional.</span> <a href="https://github.com/Amir-dev-stack/fincore/blob/main/docs/CASE-STUDY.md" data-i18n="footer.case">Read the case study</a></footer>
   </main>
   <script type="module" src="app.mjs"></script>
 </body>

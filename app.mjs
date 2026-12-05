@@ -6,18 +6,17 @@ import {globalDirectoryMetadata, searchGlobalDirectory} from './global-directory
 import {normalizeLocale, translate} from './locales.mjs';
 
 const byId = id => document.getElementById(id);
-const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
-const money = cents => currency.format(cents / 100);
-const signed = cents => cents > 0 ? '+' + money(cents) : money(cents);
-const baseline = simulate();
-const performance = budgetVariance();
-const statements = incomeStatement();
-const percent = new Intl.NumberFormat('en-US', {style: 'percent', maximumFractionDigits: 1});
 const reviewed = new Set();
 const keys = Object.keys(baselinePolicy);
 const storedLocale = (() => { try { return localStorage.getItem('fincore-locale'); } catch { return null; } })();
 let currentLocale = normalizeLocale(storedLocale || (navigator.language || '').slice(0, 2));
 const t = (key, values = {}) => translate(key, currentLocale, values);
+const money = cents => new Intl.NumberFormat(currentLocale === 'pl' ? 'pl-PL' : 'en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0}).format(cents / 100);
+const signed = cents => cents > 0 ? '+' + money(cents) : money(cents);
+const baseline = simulate();
+const performance = budgetVariance();
+const statements = incomeStatement();
+const percent = value => new Intl.NumberFormat(currentLocale === 'pl' ? 'pl-PL' : 'en-US', {style: 'percent', maximumFractionDigits: 1}).format(value);
 const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
 let latest = baseline;
 let latestPlan = null;
@@ -67,7 +66,8 @@ function renderPublicData() {
       const value = row.values[metric];
       const line = document.createElement('span');
       const labelKey = metric === 'gdpGrowth' ? 'public.gdp' : metric === 'inflation' ? 'public.inflation' : 'public.unemployment';
-      line.textContent = `${t(labelKey)}: ${value == null ? t('public.missing') : value.toFixed(1) + '%'}`;
+      const displayed = value == null ? t('public.missing') : `${new Intl.NumberFormat(currentLocale === 'pl' ? 'pl-PL' : 'en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(value)}%`;
+      line.textContent = `${t(labelKey)}: ${displayed}`;
       card.append(line);
     }
     grid.append(card);
@@ -148,6 +148,12 @@ function applyLocale() {
   for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
   for (const element of document.querySelectorAll('[data-i18n-placeholder]')) element.placeholder = t(element.dataset.i18nPlaceholder);
   for (const element of document.querySelectorAll('[data-i18n-aria-label]')) element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+  for (const option of byId('challenge').options) option.textContent = t(option.dataset.i18n);
+  for (const label of byId('adjustments').querySelectorAll('[data-adjustment-id]')) {
+    const adjustment = adjustments.find(item => item.id === label.dataset.adjustmentId);
+    const side = adjustment.side === 'bank' ? t('reconcile.bank') : t('reconcile.ledger');
+    label.querySelector('span').textContent = `${t('adjust.' + adjustment.id)} · ${side} ${signed(adjustment.amount)}`;
+  }
   renderPublicData();
   renderScenario();
   renderAudit();
@@ -169,9 +175,9 @@ function renderScenario() {
     : t('mission.goal', {minimum: money(challenge.minimum)});
   byId('mission').textContent = (challengeMet(latest, inputs, challenge) ? t('mission.met') : t('mission.open')) + goal;
   byId('low').textContent = money(latest.lowest);
-  byId('lowdiff').textContent = signed(latest.lowest - baseline.lowest) + ' vs baseline';
+  byId('lowdiff').textContent = t('metric.vsBaseline', {value: signed(latest.lowest - baseline.lowest)});
   byId('close').textContent = money(latest.closing);
-  byId('closediff').textContent = signed(latest.closing - baseline.closing) + ' vs baseline';
+  byId('closediff').textContent = t('metric.vsBaseline', {value: signed(latest.closing - baseline.closing)});
   byId('breaches').textContent = latest.breaches;
   byId('deferred').textContent = money(latest.deferred);
   byId('recommendation').textContent = gap
@@ -195,12 +201,13 @@ function renderScenario() {
 function renderAudit() {
   const rows = audit();
   const flagged = rows.filter(row => row.reasons.length);
-  byId('audit-summary').textContent = `${flagged.length} flagged records · ${reviewed.size} reviewed`;
+  byId('audit-summary').textContent = t('controls.summary', {flagged: flagged.length, reviewed: reviewed.size});
   const table = byId('invoices');
   table.replaceChildren();
   for (const invoice of rows) {
     const row = table.insertRow();
-    cells(row, [invoice.vendor + ' / ' + invoice.number, money(invoice.amount), invoice.reasons.join(' · ') || 'Clear']);
+    const reasons = invoice.reasons.map(reason => reason === 'Duplicate vendor / invoice reference' ? t('controls.reason.duplicate') : reason === 'Missing purchase order' ? t('controls.reason.po') : reason === 'High-value review threshold' ? t('controls.reason.high') : reason);
+    cells(row, [invoice.vendor + ' / ' + invoice.number, money(invoice.amount), reasons.join(' · ') || t('controls.clear')]);
     row.cells[2].className = invoice.reasons.length ? 'flag' : 'clear';
     const action = row.insertCell();
     if (!invoice.reasons.length) {
@@ -209,7 +216,7 @@ function renderAudit() {
     }
     const button = document.createElement('button');
     const marked = reviewed.has(invoice.id);
-    button.textContent = marked ? 'Reviewed' : 'Mark reviewed';
+    button.textContent = marked ? t('controls.reviewedButton') : t('controls.review');
     button.setAttribute('aria-label', `${button.textContent}: ${invoice.id} ${invoice.vendor}`);
     button.setAttribute('aria-pressed', String(marked));
     button.dataset.id = invoice.id;
@@ -224,27 +231,29 @@ function renderAudit() {
 }
 
 function renderBudget() {
-  byId('budget-summary').textContent = `Operating profit: ${money(performance.actual)} actual · ${money(performance.plan)} budget · ${signed(performance.variance)} variance`;
+  byId('budget-summary').textContent = t('budget.summary', {actual: money(performance.actual), plan: money(performance.plan), variance: signed(performance.variance)});
   const statementBody = byId('income-statement');
   statementBody.replaceChildren();
   for (const period of statements) {
     const row = statementBody.insertRow();
     const periodHeading = document.createElement('th');
     periodHeading.scope = 'row';
-    periodHeading.textContent = period.label;
     row.append(periodHeading);
+    const periodKey = period.label === 'Prior month actual' ? 'statement.prior' : period.label === 'Latest month budget' ? 'statement.budget' : 'statement.actual';
+    periodHeading.textContent = t(periodKey);
     cells(row, [
       ...[period.revenue, period.costOfSales, period.grossProfit, period.operatingExpenses, period.operatingProfit].map(money),
-      percent.format(period.grossMargin), percent.format(period.operatingMargin)
+      percent(period.grossMargin), percent(period.operatingMargin)
     ]);
   }
   byId('budget').replaceChildren();
   const adverseDriver = performance.rows.reduce((largest, row) => row.variance < largest.variance ? row : largest);
+  const budgetLabel = label => label === 'Revenue' ? t('budget.label.revenue') : label === 'Cost of sales' ? t('budget.label.cost') : label === 'Payroll' ? t('budget.label.payroll') : label === 'Logistics' ? t('budget.label.logistics') : t('budget.label.other');
   byId('budget-driver').textContent = adverseDriver.variance < 0
-    ? `Largest adverse driver: ${adverseDriver.label} (${signed(adverseDriver.variance)}).`
-    : 'All account variances are favorable or on budget.';
+    ? t('budget.driverAdverse', {label: budgetLabel(adverseDriver.label), variance: signed(adverseDriver.variance)})
+    : t('budget.driverGood');
   for (const row of performance.rows) {
-    cells(byId('budget').insertRow(), [row.label, money(row.plan), money(row.actual), signed(row.variance)]);
+    cells(byId('budget').insertRow(), [budgetLabel(row.label), money(row.plan), money(row.actual), signed(row.variance)]);
   }
 }
 
@@ -254,7 +263,7 @@ function selectedAdjustments() {
 
 function renderReconciliation() {
   const {bank, ledger, difference} = reconcile(selectedAdjustments());
-  byId('reconciliation').textContent = `Bank ${money(bank)} · Ledger ${money(ledger)} · ` +
+  byId('reconciliation').textContent = `${t('reconcile.bank')} ${money(bank)} · ${t('reconcile.ledger')} ${money(ledger)} · ` +
     (difference === 0 ? t('reconciliation.balanced') : t('reconciliation.difference', {difference: signed(difference)}));
 }
 
@@ -302,8 +311,10 @@ function applyPolicy(inputs) {
   renderScenario();
 }
 
-for (const [id, challenge] of Object.entries(challenges)) {
-  byId('challenge').add(new Option(challenge.label, id));
+for (const [id] of Object.entries(challenges)) {
+  const option = new Option('', id);
+  option.dataset.i18n = `challenge.${id}`;
+  byId('challenge').add(option);
 }
 for (const {week} of baseline.rows) byId('week').add(new Option(String(week), String(week)));
 for (const adjustment of adjustments) {
@@ -311,8 +322,9 @@ for (const adjustment of adjustments) {
   const input = document.createElement('input');
   input.type = 'checkbox';
   input.value = adjustment.id;
-  const side = adjustment.side === 'bank' ? 'Bank' : 'Ledger';
-  label.append(input, `${adjustment.label} · ${side} ${signed(adjustment.amount)}`);
+  label.dataset.adjustmentId = adjustment.id;
+  const copy = document.createElement('span');
+  label.append(input, copy);
   byId('adjustments').append(label);
 }
 for (const key of keys) byId(key).addEventListener('input', renderScenario);

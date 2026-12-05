@@ -47,6 +47,8 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#locale").select_option("pl")
         expect(page.locator("html")).to_have_attribute("lang", "pl")
         expect(page.locator("#ask-heading")).to_have_text("Zapytaj FINCORE")
+        expect(page.locator("[data-i18n='metric.low']")).to_have_text("Najniższa tygodniowa gotówka")
+        expect(page.locator("#budget-summary")).to_contain_text("Zysk operacyjny")
         expect(page.locator("#close")).to_have_text(closing_before_locale)
         page.locator("#locale").select_option("en")
         expect(page.locator("html")).to_have_attribute("lang", "en")
