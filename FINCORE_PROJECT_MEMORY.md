@@ -14,3 +14,6 @@ Record new verified decisions with ID/date/source/scope/rationale; completed tas
 
 ## Coordination
 #2 handovers, #3 recommendations, #4 incidents/approvals, #5 master backlog. See docs/COORDINATION.md.
+
+## D06 — Owner approval
+Owner explicitly approved the FINCORE development and coordination plan. Canonical scope: docs/OWNER-MANDATE.md. Includes routine project-scoped autonomous work and verified free deployment, not unrestricted privileges, spending, security exceptions or other projects. Preserve earlier decisions and verify actual permissions.
