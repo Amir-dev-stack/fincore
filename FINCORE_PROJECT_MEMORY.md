@@ -1,0 +1,16 @@
+# FINCORE project memory
+
+Durable public record of verified decisions and lessons; not credentials or personal history.
+
+## Standing owner decisions
+- D01: Public source and recruiter-facing no-login demo.
+- D02: Interactive finance product rather than static dashboard; Codex may improve architecture, financial models and technology.
+- D03: Separate from every other project; $0 additional spending.
+- D04: Aim for a verified 24-hour MVP when feasible; original two-week target as fallback. Security and financial accuracy outrank schedule.
+- D05: Maintain independent coordination, blocker reports and security release gates.
+
+## Memory categories
+Record new verified decisions with ID/date/source/scope/rationale; completed tasks with exact evidence; unresolved incidents and approvals with links; uncertain findings separately; architecture tradeoffs and lessons learned. Preserve prior decisions and explicitly record superseding ones. Never treat a proposal as approval or an assumption as verified. Keep records concise and sanitized. No private project material.
+
+## Coordination
+#2 handovers, #3 recommendations, #4 incidents/approvals, #5 master backlog. See docs/COORDINATION.md.
