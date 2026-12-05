@@ -8,7 +8,7 @@ Meridian Distribution, a fictional distributor, opens with $44,000 in cash and h
 
 I built a browser-based financial model that separates cash timing, operating savings, historical budget variance and accounting adjustments. The recovery preset combines 40% collections acceleration, 20% operating cost reduction and 30% supplier payment deferral. In this simulation, the lowest weekly close reaches $30,100 and week 13 closes at $71,800. Setting aside the $10,200 due in week 14 leaves $61,600. A second challenge limits spending cuts to 14%.
 
-The budget bridge shows $9,400 actual operating profit against $24,000 budget, a $14,600 unfavorable variance. The $12,000 revenue shortfall is the largest adverse line. For the close, four bank and ledger adjustments bring both independent balances to $44,000. Invoice flags prompt investigation and review of supporting evidence.
+The budget bridge shows $9,400 actual operating profit against $24,000 budget, a $14,600 unfavorable variance. The $12,000 revenue shortfall is the largest adverse line. The historical income statements show operating margin falling from 6.0% to 4.1% across the two synthetic months. For the close, four bank and ledger adjustments bring both independent balances to $44,000. Invoice flags prompt investigation and review of supporting evidence.
 
 ## Evidence a recruiter can inspect
 

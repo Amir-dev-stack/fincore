@@ -1,10 +1,10 @@
 # MVP status and handover
 
-The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, budget variance, an independent bank reconciliation exercise, and JSON and CSV downloads.
+The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
 
 ## Verified local checks
 
-- `node --test tests/*.test.mjs` passed all eight tests, including every valid combination of the three policy inputs.
+- `node --test tests/*.test.mjs` passed all nine tests, including every valid combination of the three policy inputs.
 - `node --check app.mjs` passed.
 - Chromium smoke covers load and console errors, keyboard navigation, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
@@ -19,7 +19,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 ## Known scope limits
 
-Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history. Check Firefox, WebKit and assistive technology in a subsequent compatibility pass.
+Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history beyond the current-month plan and two actual periods. Check Firefox, WebKit and assistive technology in a subsequent compatibility pass.
 
 ## Release handover
 
@@ -33,4 +33,4 @@ The Windows development checkout is `C:\Users\PC\source\FINCORE`. The separately
 
 ### Next development task
 
-Extend historical statement analysis with a reconciled multi-period synthetic income statement and distinguish margin, volume and pricing effects only where the fixtures support each attribution. Add WebKit and Firefox checks and verify screen-reader navigation. Keep the recruiter demo available while improvements go through review. To recover the live site, identify the last green revision in Actions, revert the failing change on `main`, and run the public smoke suite after Pages redeploys.
+Add WebKit and Firefox checks and verify screen-reader navigation. Consider unit volume and pricing fixtures for a revenue bridge after compatibility checks. Keep the recruiter demo available while improvements go through review. To recover the live site, identify the last green revision in Actions, revert the failing change on `main`, and run the public smoke suite after Pages redeploys.

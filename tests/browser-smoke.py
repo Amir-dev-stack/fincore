@@ -50,6 +50,10 @@ def check(url, chromium, screenshots):
         expect(page.locator("#budget-summary")).to_contain_text("$9,400 actual")
         expect(page.locator("#budget-summary")).to_contain_text("-$14,600 variance")
         expect(page.locator("#budget-driver")).to_contain_text("(-$12,000)")
+        page.get_by_text("Compare income statements").click()
+        expect(page.locator("#income-statement tr").last).to_contain_text("$9,400")
+        expect(page.locator("#income-statement tr").last).to_contain_text("4.1%")
+        page.get_by_text("Compare income statements").click()
         page.get_by_role("button", name="Mark reviewed: A01 Northline Logistics").click()
         expect(page.get_by_role("button", name="Reviewed: A01 Northline Logistics")).to_be_focused()
         expect(page.locator("#audit-summary")).to_contain_text("1 reviewed")
@@ -62,6 +66,7 @@ def check(url, chromium, screenshots):
         assert report["scenario"]["closing"] == 5752000
         assert report["reconciliation"]["difference"] == 0
         assert report["budget"]["variance"] == -1460000
+        assert report["incomeStatement"][-1]["operatingProfit"] == 940000
         assert report["challenge"]["met"]
         assert report["reviewedInvoiceIds"] == ["A01"]
         with page.expect_download() as download:

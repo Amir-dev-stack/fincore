@@ -1,5 +1,5 @@
 import {audit, baselinePolicy, reserve, simulate} from './model.mjs';
-import {adjustments, budgetVariance, challengeMet, challenges, reconcile} from './analytics.mjs';
+import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from './analytics.mjs';
 
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
@@ -7,6 +7,8 @@ const money = cents => currency.format(cents / 100);
 const signed = cents => cents > 0 ? '+' + money(cents) : money(cents);
 const baseline = simulate();
 const performance = budgetVariance();
+const statements = incomeStatement();
+const percent = new Intl.NumberFormat('en-US', {style: 'percent', maximumFractionDigits: 1});
 const reviewed = new Set();
 const keys = Object.keys(baselinePolicy);
 const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
@@ -111,6 +113,18 @@ function renderAudit() {
 
 function renderBudget() {
   byId('budget-summary').textContent = `Operating profit: ${money(performance.actual)} actual · ${money(performance.plan)} budget · ${signed(performance.variance)} variance`;
+  const statementBody = byId('income-statement');
+  for (const period of statements) {
+    const row = statementBody.insertRow();
+    const periodHeading = document.createElement('th');
+    periodHeading.scope = 'row';
+    periodHeading.textContent = period.label;
+    row.append(periodHeading);
+    cells(row, [
+      ...[period.revenue, period.costOfSales, period.grossProfit, period.operatingExpenses, period.operatingProfit].map(money),
+      percent.format(period.grossMargin), percent.format(period.operatingMargin)
+    ]);
+  }
   const adverseDriver = performance.rows.reduce((largest, row) => row.variance < largest.variance ? row : largest);
   byId('budget-driver').textContent = adverseDriver.variance < 0
     ? `Largest adverse driver: ${adverseDriver.label} (${signed(adverseDriver.variance)}).`
@@ -141,6 +155,7 @@ function exportBrief() {
     baseline,
     scenario: latest,
     budget: performance,
+    incomeStatement: statements,
     reconciliation: {adjustments: adjustments.filter(item => selected.includes(item.id)), ...reconcile(selected)},
     invoiceReview: audit(),
     reviewedInvoiceIds: [...reviewed],

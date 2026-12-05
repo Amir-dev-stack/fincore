@@ -18,6 +18,24 @@ export function budgetVariance() {
   return {rows, plan, actual, variance: actual - plan};
 }
 
+const priorActual = Object.freeze([222000, 136000, 42400, 18700, 11500].map(usd => usd * 100));
+
+export function incomeStatement() {
+  const periods = [
+    ['Prior month actual', priorActual],
+    ['Latest month budget', budget.map(row => row.plan)],
+    ['Latest month actual', budget.map(row => row.actual)]
+  ];
+  return periods.map(([label, amounts]) => {
+    const [revenue, costOfSales, ...expenses] = amounts;
+    const grossProfit = revenue - costOfSales;
+    const operatingExpenses = expenses.reduce((total, amount) => total + amount, 0);
+    const operatingProfit = grossProfit - operatingExpenses;
+    return {label, revenue, costOfSales, grossProfit, operatingExpenses, operatingProfit,
+      grossMargin: grossProfit / revenue, operatingMargin: operatingProfit / revenue};
+  });
+}
+
 export const adjustments = Object.freeze([
   {id: 'deposit', label: 'Deposit in transit', side: 'bank', amount: 680000},
   {id: 'payment', label: 'Outstanding payment', side: 'bank', amount: -420000},

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adjustments, budgetVariance, challengeMet, challenges, reconcile} from '../analytics.mjs';
+import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from '../analytics.mjs';
 import {simulate} from '../model.mjs';
 
 test('signed account variances bridge plan to actual operating profit', () => {
@@ -26,4 +26,17 @@ test('both challenges are achievable and the spending cap is enforced', () => {
   assert.equal(challengeMet(simulate(full), full, challenges.terms), false);
   assert.equal(challengeMet(simulate(capped), capped, challenges.terms), true);
   assert.equal(challengeMet({lowest: 1500000}, capped, challenges.terms), true);
+});
+
+test('income statement reconciles both months and ties the latest period to the budget bridge', () => {
+  const [prior, budget, actual] = incomeStatement();
+  const bridge = budgetVariance();
+  assert.equal(prior.operatingProfit, 1340000);
+  assert.equal(budget.operatingProfit, bridge.plan);
+  assert.equal(actual.operatingProfit, bridge.actual);
+  for (const period of [prior, budget, actual]) {
+    assert.equal(period.grossProfit, period.revenue - period.costOfSales);
+    assert.equal(period.operatingProfit, period.grossProfit - period.operatingExpenses);
+    assert.equal(period.operatingMargin, period.operatingProfit / period.revenue);
+  }
 });
