@@ -24,3 +24,7 @@ Review state and policies live in the browser tab. No authentication, write-back
 ## Release handover
 
 GitHub Pages can serve the root of `main` directly. Keep relative asset links and `.nojekyll`. After any deployment, verify the public URL over HTTPS and run `python tests/browser-smoke.py --chromium /usr/bin/chromium --url <public-url>`.
+
+### Publication checkpoint
+
+The tested MVP is on public `main` at `4647709`. GitHub reports Pages disabled and returned HTTP 403, “Resource not accessible by integration”, when asked to enable branch deployment. A repository administrator can enable it under **Settings → Pages → Deploy from a branch → main → / (root)**. The current Cloud egress policy also denied the connection to the expected Pages hostname. Verify the published URL from an environment that can reach it, then add the verified demo link to the README and announcement.
