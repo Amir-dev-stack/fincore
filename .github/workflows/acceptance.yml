@@ -1,0 +1,30 @@
+name: FINCORE acceptance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/*.test.mjs
+      - run: pip install playwright==1.65.3
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser-smoke.py --screenshots acceptance-screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fincore-screenshots
+          path: acceptance-screenshots
