@@ -27,6 +27,10 @@ def check(url, browser_name, executable, screenshots):
         expect(page.get_by_role("link", name="Skip to main content")).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#main")).to_be_focused()
+        accessibility_snapshot = page.locator("main").aria_snapshot()
+        assert "Executive cash indicators" in accessibility_snapshot
+        assert "Scenario analysis" in accessibility_snapshot
+        assert "Financial controls" in accessibility_snapshot
         page.locator("#collections").focus()
         page.keyboard.press("ArrowRight")
         expect(page.locator("#collections-value")).to_have_text("1%")

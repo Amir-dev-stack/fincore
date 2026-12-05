@@ -6,7 +6,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 - `node --test tests/*.test.mjs` passed all nine tests, including every valid combination of the three policy inputs.
 - `node --check app.mjs` passed.
-- The browser smoke suite covers load and console errors, keyboard navigation, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
+- The browser smoke suite covers load and console errors, keyboard navigation, an accessibility-tree snapshot of the main workspace, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
 
 ## Project memory
@@ -19,7 +19,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 ## Known scope limits
 
-Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history beyond the current-month plan and two actual periods. Assistive technology verification remains open.
+Review state and policies live in the browser tab. No authentication, write-back, live data, probability estimates or multi-period budget history beyond the current-month plan and two actual periods. The automated accessibility-tree check does not replace testing with a physical assistive-technology setup.
 
 ## Release handover
 
