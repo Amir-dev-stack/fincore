@@ -26,3 +26,6 @@ Owner requests user-selectable English and Polish. See docs/LOCALIZATION.md. Ful
 
 ## D09 — Specialized workspace differentiation approved
 Owner approves distinguishing FINCORE from general-purpose chat through curated data, tested financial tools, connected workflows, opportunity screening, reproducible decisions and outcome measurement. See docs/BUSINESS-VALUE.md. Comparative advantages must be supported by actual evidence; implementation and benchmarking remain pending. Existing authorization boundaries unchanged.
+
+## D10 — Global coverage and authentic data
+Owner requires worldwide country coverage and real-world data rather than fictional content. See docs/GLOBAL-DATA.md; supersedes limited-country final scope. Public intelligence uses verified source-linked observations and transparent gaps. Hypothetical scenarios remain clearly separated and optional; no private data or fabricated facts. Implementation/coverage verification pending.
