@@ -33,3 +33,6 @@ Read docs/BUSINESS-VALUE.md. Preserve the existing AI Financial Intelligence Lab
 
 ## Bilingual product requirement
 Read docs/LOCALIZATION.md. Provide visible English/Polski language selection across all existing and new user-facing modules, localized financial presentation and report exports, and verified bilingual AI where supported with honest fallback. Preserve model values and workflow state when switching; maintain both locale catalogs and tests. No paid translation services or new privacy/security exceptions.
+
+## Specialization and measurable differentiation
+The owner approves the principle that AI is an enabling component, not FINCORE's entire product. Follow the differentiation criteria in docs/BUSINESS-VALUE.md: connect evidence, financial tools, constraints, decisions and outcome measurement in a specialized workspace, useful even without AI. Evaluate meaningful end-to-end tasks against equivalent general-purpose AI/spreadsheet workflows where feasible; report evidence and limitations rather than unsupported superiority claims. Preserve all existing approved modules and security, localization, cost and privacy requirements.
