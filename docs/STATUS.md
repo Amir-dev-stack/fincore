@@ -1,15 +1,16 @@
 # MVP status and handover
 
-The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, a bounded feasible-plan search, a versioned World Bank public-data pulse, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
+The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, a bounded feasible-plan search, a versioned World Bank public-data pulse, a browser-local model-assisted Ask FINCORE workflow, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
 
 ## Verified local checks
 
-- `node --test tests/*.test.mjs` passed all 11 tests, including every valid combination of the three policy inputs and the public-data provenance/missing-value test.
+- `node --test tests/*.test.mjs` passed all 15 tests, including every valid combination of the three policy inputs, public-data provenance/missing-value coverage, model classification, citation integrity, fallback behavior and adversarial prompt handling.
 - `node --check app.mjs` passed.
 - The browser smoke suite covers load and console errors, keyboard navigation, an accessibility-tree snapshot of the main workspace, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
 - The decision search is covered by a deterministic model test and the browser smoke workflow. It searches the selected challenge's tested policy grid, preserves integer-cent reconciliation, and includes the selected result in the JSON decision brief.
 - The public-data snapshot is covered by a provenance and missing-value test, a source dictionary, and a reproducible build-time fetch script. It remains separate from synthetic CFO data and makes no real-time claim.
+- Ask FINCORE is covered by model metadata, grounded-answer, citation, missing-value, unsupported-input and prompt-injection tests. The project-authored local model has 310 smoothed token parameters, a 240-character input cap, no network access and a measured mean classification time of 0.0068 ms in the Node benchmark; deterministic tools produce the financial values.
 
 ## Project memory
 

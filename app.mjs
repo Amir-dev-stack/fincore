@@ -1,6 +1,7 @@
 import {audit, baselinePolicy, findFeasiblePolicies, reserve, simulate} from './model.mjs';
 import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from './analytics.mjs';
 import {publicDataDefinitions, publicDataRows, publicDataSnapshot} from './public-data.mjs';
+import {answerQuestion, modelCard} from './ai-intelligence.mjs';
 
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
@@ -15,6 +16,7 @@ const keys = Object.keys(baselinePolicy);
 const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
 let latest = baseline;
 let latestPlan = null;
+let latestAsk = null;
 
 function chart() {
   const values = [...baseline.rows, ...latest.rows].map(row => row.closing);
@@ -64,6 +66,47 @@ function renderPublicData() {
     grid.append(card);
   }
   grid.dataset.provider = publicDataSnapshot.provider;
+}
+
+function renderAskResult(result) {
+  latestAsk = result;
+  const answer = byId('ask-answer');
+  answer.hidden = false;
+  byId('ask-answer-text').textContent = result.answer;
+  const classification = result.classification;
+  byId('ask-status').textContent = `${result.mode === 'grounded' ? 'Grounded answer' : 'Deterministic fallback'} · intent ${classification.label} · model confidence ${Math.round(classification.confidence * 100)}%`;
+  byId('ask-method').textContent = `Model ${modelCard.version} · ${modelCard.architecture} · deterministic financial tools and source-linked evidence.`;
+  const evidence = byId('ask-evidence');
+  evidence.replaceChildren();
+  if (!result.evidence.length) {
+    const item = document.createElement('li');
+    item.textContent = 'No source was selected because the question is outside the supported evidence set.';
+    evidence.append(item);
+  } else {
+    for (const source of result.evidence) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.textContent = source.label;
+      item.append(link, ` · ${source.claim}`);
+      evidence.append(item);
+    }
+  }
+  byId('ask-followups').textContent = result.followUps.length ? `Try next: ${result.followUps.join(' · ')}` : '';
+}
+
+function askFincore() {
+  try {
+    renderAskResult(answerQuestion({
+      question: byId('ask-question').value,
+      snapshot: publicDataSnapshot,
+      scenario: latest,
+      baseline,
+      challenge: challenges[byId('challenge').value]
+    }));
+  } catch (error) {
+    byId('ask-status').textContent = error.message;
+  }
 }
 
 function renderScenario() {
@@ -181,7 +224,8 @@ function exportBrief() {
     reviewedInvoiceIds: [...reviewed],
     recommendation: byId('recommendation').textContent,
     assumptions: 'Collections shift one week earlier. Supplier payments shift one week later under agreed terms. Spending cuts exclude operational impacts. Invoice flags require investigation.',
-    decisionSearch: latestPlan
+    decisionSearch: latestPlan,
+    askFincore: latestAsk
   };
   download('fincore-decision-brief.json', JSON.stringify(report, null, 2), 'application/json');
 }
@@ -236,6 +280,11 @@ byId('find-plan').addEventListener('click', () => {
 byId('reset').addEventListener('click', () => applyPolicy(baselinePolicy));
 byId('export').addEventListener('click', exportBrief);
 byId('csv').addEventListener('click', exportForecast);
+byId('ask-submit').addEventListener('click', askFincore);
+byId('ask-example').addEventListener('click', () => {
+  byId('ask-question').value = 'What is inflation in Poland?';
+  askFincore();
+});
 renderPublicData();
 renderScenario();
 renderAudit();

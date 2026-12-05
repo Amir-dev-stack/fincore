@@ -16,6 +16,7 @@
     <nav aria-label="Workspace">
       <a href="#main">Overview</a>
       <a href="#forecast-section">Cash forecast</a>
+      <a href="#ask-fincore">Ask FINCORE</a>
       <a href="#performance">Budget performance</a>
       <a href="#controls">Financial controls</a>
     </nav>
@@ -76,6 +77,24 @@
       <p>Versioned World Bank indicators are shown separately from the fictional CFO simulation. Missing observations remain blank.</p>
       <div id="public-data-grid" class="metrics" aria-live="polite"></div>
       <small>Snapshot period 2025 · retrieved 2026-12-05 · <a href="https://data.worldbank.org/">World Bank source</a></small>
+    </section>
+    <section class="panel section ask" id="ask-fincore" aria-labelledby="ask-heading">
+      <div class="ask-heading">
+        <div><h2 id="ask-heading">Ask FINCORE</h2><p>Ask about the cited public indicators or the fictional Meridian forecast. A compact local intent model selects the evidence workflow; deterministic tools produce the numbers and citations.</p></div>
+        <span class="badge" id="ask-model-badge">Local model · no network</span>
+      </div>
+      <label for="ask-question">Question</label>
+      <textarea id="ask-question" rows="3" maxlength="240" placeholder="What is inflation in Poland?"></textarea>
+      <div class="actions"><button id="ask-submit" class="primary">Ask</button><button id="ask-example">Try an example</button></div>
+      <p id="ask-status" role="status" aria-live="polite">No question asked yet.</p>
+      <article id="ask-answer" class="ask-answer" hidden aria-labelledby="ask-answer-heading">
+        <h3 id="ask-answer-heading">Evidence-led answer</h3>
+        <p id="ask-answer-text"></p>
+        <small id="ask-method"></small>
+        <h4>Sources</h4>
+        <ul id="ask-evidence"></ul>
+        <p id="ask-followups" class="ask-followups"></p>
+      </article>
     </section>
     <section class="panel section" id="performance">
       <h2>Budget versus actual</h2>
