@@ -1,0 +1,19 @@
+# Active v1 architecture
+
+## Experience
+The recruiter enters a fictional distribution business with a liquidity challenge. In the first 10 seconds, show cash KPIs, a mission to protect a $15,000 reserve, and immediate feedback. Users adjust collection acceleration, recurring operating cost reductions and supplier payment deferrals, compare forecasts, investigate invoice exceptions and export a decision brief. Label every dataset and outcome synthetic.
+
+## Layers
+1. Deterministic synthetic fixtures: opening cash, 13 weeks of receipts and disbursements, invoice records, source-controlled. Define provenance and assumptions; never use real personal data.
+2. Pure finance model: integer cents; no DOM, network or storage. simulate returns baseline/scenario weekly opening, receipts, supplier payments, opex, closing and minimum; preserve cash reconciliation. Collections accelerate a portion of each week's receipts to the previous week (week 1 stays unchanged in timing); deferral shifts a portion of supplier payments one week, including amounts deferred beyond the horizon. Show outstanding obligations. Cost reductions lower recurring opex only. Baseline policy sliders are zero. Assumptions are illustrative.
+3. Controls: invoice flags from normalized supplier and invoice number, missing PO and high-value threshold. Flags are review leads, never confirmed fraud. Review alone does not alter cash.
+4. Presentation: semantic HTML, CSS, JS ES modules, accessible SVG line chart with legend and table fallback, keyboard controls, mobile-first responsive cards. No login. All labels in English.
+5. Evidence: tests, financial invariants, decision-brief export containing inputs, outputs, assumptions and review status; documentation, screenshots, short recording, CV bullet with verified facts only. SQL and Power BI are optional stretch goals.
+6. Deployment: GitHub Pages static root or artifact, relative paths, HTTPS, no tracking or credentials. Verify direct navigation and mobile.
+
+## Money and model
+Whole integer percentages: collections 0–40, costs 0–20, deferral 0–30. Integer cents; deterministic rounding. closing = opening + receipts - supplier payments - opex; lowest = minimum weekly closing; reserve $15,000. Reconcile receipt totals, supplier totals including deferred liabilities and savings separately. Timing shifts are not new income. No probability or guaranteed outcomes. Hypothetical supplier deferral assumes agreed terms. Cost reduction risks are not modeled.
+
+## Decision records
+ADR-001: static-first rather than mandatory React/FastAPI/PostgreSQL to fit two weeks and $0. Codex may supersede with documented benefit without risking release.
+ADR-002: deterministic finance rules rather than generative AI; optional AI only after accurate core results and release quality. Codex can improve all architecture and models under AGENTS.md.
