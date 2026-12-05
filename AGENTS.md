@@ -30,3 +30,6 @@ Read docs/AI-OPEN-DATA-ROADMAP.md. The owner requests real AI integration and us
 
 ## Owner-approved business value extension
 Read docs/BUSINESS-VALUE.md. Preserve the existing AI Financial Intelligence Lab, public data, accounting and Virtual CFO modules. Add an evidence-led opportunity scanner, interactive business decision evaluation and an expected-versus-actual measurement loop in verified slices. Prioritize actionable utility, transparent assumptions and accurate incremental financial impact rather than dashboard quantity. No guaranteed savings, confidential data processing or autonomous transactions. All existing security, licensing, AI verification, $0 and project isolation rules remain mandatory.
+
+## Bilingual product requirement
+Read docs/LOCALIZATION.md. Provide visible English/Polski language selection across all existing and new user-facing modules, localized financial presentation and report exports, and verified bilingual AI where supported with honest fallback. Preserve model values and workflow state when switching; maintain both locale catalogs and tests. No paid translation services or new privacy/security exceptions.
