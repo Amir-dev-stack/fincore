@@ -21,3 +21,6 @@ All authorized Desktop, Cloud and backup sessions must follow docs/COORDINATION.
 
 ## Owner approval and controlling mandate
 Read docs/OWNER-MANDATE.md at session start. The owner explicitly approves the described FINCORE-scoped plan and coordination protocol. Follow its autonomous scope, security gates, 24-hour target (original deadline fallback), $0 boundary and actual platform permissions. Do not request repeated routine approvals; escalate out-of-scope actions. This mandate does not supersede security or financial restrictions.
+
+## Product differentiation and responsible reuse
+Read docs/PRODUCT-DIFFERENTIATION.md and docs/OPEN-SOURCE-RESEARCH.md. Prioritize a genuinely useful Financial Decision Lab: diagnose a problem, search feasible actions subject to explicit constraints, stress-test trade-offs, trace financial evidence and export a decision brief. Preserve the verified public MVP while developing. Research suitable public repositories and benchmarks, use only license-compatible, reviewed and independently tested components; no blind copying or dependency inflation. Record upstream attribution and exact revisions. Keep all security, budget, project isolation and release gates unchanged.
