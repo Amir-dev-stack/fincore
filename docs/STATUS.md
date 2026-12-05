@@ -15,7 +15,7 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 - Keep historical accrual budget figures and the separate bank close outside the forecast fixture.
 - Any timing shifts must preserve total receipts and supplier obligations, including liabilities due after week 13.
 - The application and visual assets ship without third-party runtime code, fonts or images. The repository has no explicit redistribution license selected.
- - A self-only meta CSP was added in the current release. It restricts scripts, styles, images, fonts, connections, frames and forms to the static app. GitHub Pages response headers such as HSTS and frame-ancestors were not claimed or changed.
+ - A self-only meta CSP was added in the current release. It restricts scripts, images, fonts, connections, frames and forms to the static app. `style-src` includes `unsafe-inline` for WebKit compatibility, while no external style source is allowed. GitHub Pages response headers such as HSTS and frame-ancestors were not claimed or changed.
 - The workflow is isolated to Fincore, uses synthetic data, and requires $0 additional spend.
 
 ## Known scope limits
