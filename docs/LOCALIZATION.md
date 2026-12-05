@@ -10,3 +10,7 @@ Centralize locale catalogs and stable translation keys, use interpolation and pl
 
 ## Acceptance
 Verify every visible supported workflow in both languages; missing-key and interpolation checks; correct Polish terminology and diacritics; language switch and preference restoration, no state or calculation changes; chart and report consistency; keyboard/screen-reader/mobile layout with longer Polish text; localized error handling and no injection; AI language behavior and fallback; actual hosted smoke tests. Review translation quality with competent Polish review where available and record limitations, not fabricated native-speaker approval. Keep existing release functional while implementing. Add new features with both locale catalogs maintained. Report progress in #2 and #5. No change to $0 budget, security or project isolation. This is a requirement, not a claim of released localization.
+
+## Current verified slice
+
+`locales.mjs` now provides centralized English and Polish catalogs, a visible language selector, safe preference persistence, `document.lang` updates and state-preserving rerendering. The Ask FINCORE intent model accepts tested English and Polish questions and returns localized grounded output or an explicit localized fallback. Hosted browser coverage verifies switching to Polish and back without changing the scenario value. The full catalog is still incomplete: invoice controls, table headings, chart legends, exports, all dynamic alerts and every accessibility label must be audited before claiming complete bilingual release.

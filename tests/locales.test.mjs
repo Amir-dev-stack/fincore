@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeLocale, translate} from '../locales.mjs';
+
+test('locale catalog has stable English and Polish keys with interpolation', () => {
+  assert.equal(normalizeLocale('pl'), 'pl');
+  assert.equal(normalizeLocale('de'), 'en');
+  assert.equal(translate('directory.source', 'pl', {count: 248, records: 248}), 'Baza ONZ M49: 248 krajów/obszarów · rekordy Banku Światowego: 248');
+  assert.equal(translate('directory.source', 'en', {count: 248, records: 248}), 'UN M49 baseline: 248 countries/areas · World Bank pulse records: 248');
+});

@@ -3,6 +3,7 @@ import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, 
 import {publicDataDefinitions, publicDataRows, publicDataSnapshot} from './public-data.mjs';
 import {answerQuestion, modelCard} from './ai-intelligence.mjs';
 import {globalDirectoryMetadata, searchGlobalDirectory} from './global-directory.mjs';
+import {normalizeLocale, translate} from './locales.mjs';
 
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
@@ -14,6 +15,9 @@ const statements = incomeStatement();
 const percent = new Intl.NumberFormat('en-US', {style: 'percent', maximumFractionDigits: 1});
 const reviewed = new Set();
 const keys = Object.keys(baselinePolicy);
+const storedLocale = (() => { try { return localStorage.getItem('fincore-locale'); } catch { return null; } })();
+let currentLocale = normalizeLocale(storedLocale || (navigator.language || '').slice(0, 2));
+const t = (key, values = {}) => translate(key, currentLocale, values);
 const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
 let latest = baseline;
 let latestPlan = null;
@@ -41,7 +45,7 @@ function chart() {
     <polyline points="${points(baseline.rows)}" fill="none" stroke="#65768a" stroke-width="2" stroke-dasharray="5 5"/>
     <circle cx="${x(index)}" cy="${y(row.closing)}" r="5" fill="#00694f" stroke="white" stroke-width="2"/>` +
     latest.rows.map((entry, i) => `<text x="${x(i)}" y="244" fill="#526472" text-anchor="middle" font-size="13">${entry.week}</text>`).join('');
-  byId('week-summary').textContent = `Week ${row.week} closing: ${money(row.closing)} · Baseline: ${money(baseline.rows[index].closing)}`;
+  byId('week-summary').textContent = t('week.summary', {week: row.week, closing: money(row.closing), baseline: money(baseline.rows[index].closing)});
 }
 
 function cells(row, values) {
@@ -53,6 +57,7 @@ function cells(row, values) {
 
 function renderPublicData() {
   const grid = byId('public-data-grid');
+  grid.replaceChildren();
   for (const row of publicDataRows()) {
     const card = document.createElement('article');
     const heading = document.createElement('strong');
@@ -61,7 +66,8 @@ function renderPublicData() {
     for (const metric of Object.keys(publicDataDefinitions)) {
       const value = row.values[metric];
       const line = document.createElement('span');
-      line.textContent = `${publicDataDefinitions[metric].label}: ${value == null ? 'Missing' : value.toFixed(1) + '%'}`;
+      const labelKey = metric === 'gdpGrowth' ? 'public.gdp' : metric === 'inflation' ? 'public.inflation' : 'public.unemployment';
+      line.textContent = `${t(labelKey)}: ${value == null ? t('public.missing') : value.toFixed(1) + '%'}`;
       card.append(line);
     }
     grid.append(card);
@@ -83,15 +89,15 @@ function renderDirectory(query = '') {
     const code = document.createElement('span');
     code.textContent = `ISO ${entry.alpha3} · M49 ${entry.m49} · ${entry.region || 'Region not assigned'}`;
     const coverage = document.createElement('span');
-    coverage.textContent = observed.has(entry.alpha3) ? 'World Bank pulse: observation available' : 'Directory entry · no checked-in pulse observation';
+    coverage.textContent = observed.has(entry.alpha3) ? t('directory.available') : t('directory.only');
     coverage.className = observed.has(entry.alpha3) ? 'coverage available' : 'coverage';
     item.append(name, code, coverage);
     list.append(item);
   }
   byId('directory-status').textContent = results.length
-    ? `Showing ${results.length} ${query.trim() ? 'matching' : 'baseline'} entries.`
-    : 'No baseline entry matches that search.';
-  byId('directory-source-count').textContent = `UN M49 baseline: ${globalDirectoryMetadata.count} countries/areas · World Bank pulse records: ${publicDataSnapshot.records.length}`;
+    ? t('directory.showing', {count: results.length, kind: query.trim() ? t('directory.matching') : t('directory.baseline')})
+    : t('directory.noMatch');
+  byId('directory-source-count').textContent = t('directory.source', {count: globalDirectoryMetadata.count, records: publicDataSnapshot.records.length});
 }
 
 function renderAskResult(result) {
@@ -100,13 +106,13 @@ function renderAskResult(result) {
   answer.hidden = false;
   byId('ask-answer-text').textContent = result.answer;
   const classification = result.classification;
-  byId('ask-status').textContent = `${result.mode === 'grounded' ? 'Grounded answer' : 'Deterministic fallback'} · intent ${classification.label} · model confidence ${Math.round(classification.confidence * 100)}%`;
-  byId('ask-method').textContent = `Model ${modelCard.version} · ${modelCard.architecture} · deterministic financial tools and source-linked evidence.`;
+  byId('ask-status').textContent = `${t(result.mode === 'grounded' ? 'ask.statusGrounded' : 'ask.statusFallback')} · intent ${classification.label} · model confidence ${Math.round(classification.confidence * 100)}%`;
+  byId('ask-method').textContent = t('ask.method', {version: modelCard.version, architecture: modelCard.architecture});
   const evidence = byId('ask-evidence');
   evidence.replaceChildren();
   if (!result.evidence.length) {
     const item = document.createElement('li');
-    item.textContent = 'No source was selected because the question is outside the supported evidence set.';
+    item.textContent = t('ask.noSource');
     evidence.append(item);
   } else {
     for (const source of result.evidence) {
@@ -118,7 +124,7 @@ function renderAskResult(result) {
       evidence.append(item);
     }
   }
-  byId('ask-followups').textContent = result.followUps.length ? `Try next: ${result.followUps.join(' · ')}` : '';
+  byId('ask-followups').textContent = result.followUps.length ? t('ask.tryNext', {questions: result.followUps.join(' · ')}) : '';
 }
 
 function askFincore() {
@@ -128,11 +134,27 @@ function askFincore() {
       snapshot: publicDataSnapshot,
       scenario: latest,
       baseline,
-      challenge: challenges[byId('challenge').value]
+      challenge: challenges[byId('challenge').value],
+      locale: currentLocale
     }));
   } catch (error) {
     byId('ask-status').textContent = error.message;
   }
+}
+
+function applyLocale() {
+  document.documentElement.lang = currentLocale;
+  byId('locale').value = currentLocale;
+  for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
+  for (const element of document.querySelectorAll('[data-i18n-placeholder]')) element.placeholder = t(element.dataset.i18nPlaceholder);
+  for (const element of document.querySelectorAll('[data-i18n-aria-label]')) element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+  renderPublicData();
+  renderScenario();
+  renderAudit();
+  renderBudget();
+  renderReconciliation();
+  renderDirectory(byId('country-search').value);
+  if (latestAsk) askFincore();
 }
 
 function renderScenario() {
@@ -142,9 +164,10 @@ function renderScenario() {
   const challenge = challenges[byId('challenge').value];
   const gap = Math.max(0, reserve - latest.lowest);
   const worst = latest.rows.find(row => row.closing === latest.lowest);
-  const goal = `Maintain ${money(challenge.minimum)} every week` +
-    (challenge.maxCost < 20 ? ` with spending cuts of ${challenge.maxCost}% or less.` : '.');
-  byId('mission').textContent = (challengeMet(latest, inputs, challenge) ? 'Challenge met. ' : 'Challenge open. ') + goal;
+  const goal = challenge.maxCost < 20
+    ? t('mission.goalCap', {minimum: money(challenge.minimum), max: challenge.maxCost})
+    : t('mission.goal', {minimum: money(challenge.minimum)});
+  byId('mission').textContent = (challengeMet(latest, inputs, challenge) ? t('mission.met') : t('mission.open')) + goal;
   byId('low').textContent = money(latest.lowest);
   byId('lowdiff').textContent = signed(latest.lowest - baseline.lowest) + ' vs baseline';
   byId('close').textContent = money(latest.closing);
@@ -152,15 +175,15 @@ function renderScenario() {
   byId('breaches').textContent = latest.breaches;
   byId('deferred').textContent = money(latest.deferred);
   byId('recommendation').textContent = gap
-    ? `Week ${worst.week} is ${money(gap)} short of the reserve. Review the largest customer receipts due before that week and confirm which can be collected earlier.`
+    ? t('risk.gap', {week: worst.week, gap: money(gap)})
     : latest.deferred
-      ? `The reserve holds in every week. Confirm supplier agreement and schedule ${money(latest.deferred)} for week 14.`
-      : 'The reserve holds in every week. Review service capacity before committing to modeled spending cuts.';
+      ? t('risk.deferred', {amount: money(latest.deferred)})
+      : t('risk.holds');
   if (inputs.cost > challenge.maxCost) {
-    const capMessage = `Spending cuts exceed the challenge cap by ${inputs.cost - challenge.maxCost} percentage points. Lower cuts to ${challenge.maxCost}% or less, then recheck the reserve.`;
+    const capMessage = t('risk.cap', {points: inputs.cost - challenge.maxCost, max: challenge.maxCost});
     byId('recommendation').textContent = capMessage + ' ' + byId('recommendation').textContent;
   }
-  byId('summary').textContent = `Modeled operating savings: ${money(latest.savings)}. Closing cash after setting aside deferred payments: ${money(latest.closing - latest.deferred)}.`;
+  byId('summary').textContent = t('scenario.summary', {savings: money(latest.savings), closing: money(latest.closing - latest.deferred)});
   const forecast = byId('forecast');
   forecast.replaceChildren();
   for (const {week, opening, receipts, suppliers, opex, closing} of latest.rows) {
@@ -203,6 +226,7 @@ function renderAudit() {
 function renderBudget() {
   byId('budget-summary').textContent = `Operating profit: ${money(performance.actual)} actual · ${money(performance.plan)} budget · ${signed(performance.variance)} variance`;
   const statementBody = byId('income-statement');
+  statementBody.replaceChildren();
   for (const period of statements) {
     const row = statementBody.insertRow();
     const periodHeading = document.createElement('th');
@@ -214,6 +238,7 @@ function renderBudget() {
       percent.format(period.grossMargin), percent.format(period.operatingMargin)
     ]);
   }
+  byId('budget').replaceChildren();
   const adverseDriver = performance.rows.reduce((largest, row) => row.variance < largest.variance ? row : largest);
   byId('budget-driver').textContent = adverseDriver.variance < 0
     ? `Largest adverse driver: ${adverseDriver.label} (${signed(adverseDriver.variance)}).`
@@ -230,7 +255,7 @@ function selectedAdjustments() {
 function renderReconciliation() {
   const {bank, ledger, difference} = reconcile(selectedAdjustments());
   byId('reconciliation').textContent = `Bank ${money(bank)} · Ledger ${money(ledger)} · ` +
-    (difference === 0 ? 'Balanced' : `Bank less ledger ${signed(difference)}`);
+    (difference === 0 ? t('reconciliation.balanced') : t('reconciliation.difference', {difference: signed(difference)}));
 }
 
 function exportBrief() {
@@ -300,8 +325,8 @@ byId('find-plan').addEventListener('click', () => {
   const plans = findFeasiblePolicies({minimumReserve: challenge.minimum, maxCost: challenge.maxCost});
   latestPlan = plans[0] || null;
   byId('plan-result').textContent = latestPlan
-    ? `Plan found: ${latestPlan.policy.collections}% collections, ${latestPlan.policy.cost}% cost cuts, ${latestPlan.policy.deferral}% deferral. Lowest cash ${money(latestPlan.scenario.lowest)} · deferred liability ${money(latestPlan.scenario.deferred)}.`
-    : 'No feasible plan exists inside the selected constraints.';
+    ? t('plan.found', {collections: latestPlan.policy.collections, cost: latestPlan.policy.cost, deferral: latestPlan.policy.deferral, lowest: money(latestPlan.scenario.lowest), deferred: money(latestPlan.scenario.deferred)})
+    : t('plan.none');
 });
 byId('reset').addEventListener('click', () => applyPolicy(baselinePolicy));
 byId('export').addEventListener('click', exportBrief);
@@ -312,9 +337,15 @@ byId('ask-example').addEventListener('click', () => {
   askFincore();
 });
 byId('country-search').addEventListener('input', event => renderDirectory(event.target.value));
+byId('locale').addEventListener('change', event => {
+  currentLocale = normalizeLocale(event.target.value);
+  try { localStorage.setItem('fincore-locale', currentLocale); } catch { /* storage is optional */ }
+  applyLocale();
+});
 renderPublicData();
 renderDirectory();
 renderScenario();
 renderAudit();
 renderBudget();
 renderReconciliation();
+applyLocale();

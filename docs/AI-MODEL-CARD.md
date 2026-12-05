@@ -4,7 +4,7 @@
 
 FINCORE now includes an opt-in, browser-local evidence workflow in **Ask FINCORE**. A project-authored multinomial Naive Bayes classifier (`FINCORE local intent model`, version `0.1.0`) classifies a short question into a bounded intent: public metric, public comparison, synthetic reserve analysis or synthetic feasible-plan search. The model is real inference over its published token-count weights; it is not a chatbot template and it does not generate financial numbers.
 
-The selected intent is handed to deterministic, allowlisted tools. Those tools retrieve only the checked-in World Bank snapshot or the existing synthetic model, validate the result, and return source-linked evidence. Unsupported or low-confidence questions use a clearly labeled fallback. The UI displays the model version, confidence and evidence links.
+The selected intent is handed to deterministic, allowlisted tools. Those tools retrieve only the checked-in World Bank snapshot or the existing synthetic model, validate the result, and return source-linked evidence. Unsupported or low-confidence questions use a clearly labeled fallback. English and Polish question examples are covered by the model, and answer copy follows the selected locale; source names and identifiers remain canonical. The UI displays the model version, confidence and evidence links.
 
 ## Privacy, security and cost
 

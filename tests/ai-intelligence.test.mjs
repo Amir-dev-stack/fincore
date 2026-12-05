@@ -43,3 +43,14 @@ test('unsupported and overlong questions use safe fallback behavior', () => {
   assert.equal(unsupported.evidence.length, 0);
   assert.throws(() => classifyIntent('x'.repeat(241)), /240 characters/);
 });
+
+test('Polish questions use the verified model path with localized grounded output', () => {
+  assert.equal(classifyIntent('Jaka jest inflacja w Polsce?').label, 'public.metric');
+  const result = answerQuestion({question: 'Jaka jest inflacja w Polsce?', snapshot: publicDataSnapshot, scenario, baseline, challenge, locale: 'pl'});
+  assert.equal(result.mode, 'grounded');
+  assert.match(result.answer, /Polska/);
+  assert.match(result.answer, /3,8%/);
+  const fallback = answerQuestion({question: 'Opowiedz dowcip', snapshot: publicDataSnapshot, scenario, baseline, challenge, locale: 'pl'});
+  assert.equal(fallback.mode, 'fallback');
+  assert.match(fallback.answer, /Mogę odpowiadać/);
+});

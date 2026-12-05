@@ -14,20 +14,20 @@
   <aside class="sidebar">
     <a class="brand" href="#main"><span class="mark" aria-hidden="true">F</span><span>FINCORE<small>Finance workspace</small></span></a>
     <nav aria-label="Workspace">
-      <a href="#main">Overview</a>
-      <a href="#forecast-section">Cash forecast</a>
-      <a href="#ask-fincore">Ask FINCORE</a>
-      <a href="#global-explorer">Country explorer</a>
-      <a href="#performance">Budget performance</a>
-      <a href="#controls">Financial controls</a>
+      <a href="#main" data-i18n="nav.overview">Overview</a>
+      <a href="#forecast-section" data-i18n="nav.cash">Cash forecast</a>
+      <a href="#ask-fincore" data-i18n="nav.ask">Ask FINCORE</a>
+      <a href="#global-explorer" data-i18n="nav.directory">Country explorer</a>
+      <a href="#performance" data-i18n="nav.performance">Budget performance</a>
+      <a href="#controls" data-i18n="nav.controls">Financial controls</a>
     </nav>
     <a class="source" href="https://github.com/Amir-dev-stack/fincore">Source &amp; methodology</a>
   </aside>
   <main id="main" tabindex="-1">
-    <header class="context"><span>Meridian Distribution</span><span class="badge">Synthetic data · USD</span></header>
+    <header class="context"><span>Meridian Distribution</span><label class="locale-control" for="locale"><span class="sr-only">Language</span><select id="locale" aria-label="Language"><option value="en">English (EN)</option><option value="pl">Polski (PL)</option></select></label><span class="badge" data-i18n="context.synthetic">Synthetic scenario · USD</span></header>
     <section class="hero" aria-labelledby="heading">
-      <div><p class="eyebrow">VIRTUAL CFO SIMULATOR</p><h1 id="heading">Cash flow command center</h1><p>Take the CFO seat at a fictional distributor. Protect the cash reserve, explain the outcome, and investigate the controls behind the numbers.</p></div>
-      <div class="exports"><button id="csv">Download forecast CSV</button><button id="export" class="primary">Export decision brief</button></div>
+      <div><p class="eyebrow" data-i18n="hero.eyebrow">VIRTUAL CFO SIMULATOR</p><h1 id="heading" data-i18n="hero.title">Cash flow command center</h1><p data-i18n="hero.description">Take the CFO seat at a fictional distributor. Protect the cash reserve, explain the outcome, and investigate the controls behind the numbers.</p></div>
+      <div class="exports"><button id="csv" data-i18n="button.csv">Download forecast CSV</button><button id="export" class="primary" data-i18n="button.export">Export decision brief</button></div>
     </section>
     <section class="metrics" aria-label="Executive cash indicators">
       <article><small>Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article>
@@ -35,10 +35,10 @@
       <article><small>Cash reserve breaches</small><strong id="breaches"></strong><span>Weeks below $15,000</span></article>
       <article><small>Deferred supplier liability</small><strong id="deferred"></strong><span>Due after week 13</span></article>
     </section>
-    <section class="workspace" id="forecast-section" aria-label="Scenario analysis">
+    <section class="workspace" id="forecast-section" aria-label="Scenario analysis" data-i18n-aria-label="section.scenario">
       <article class="panel">
-        <h2>13-week cash forecast</h2>
-        <p>Weekly closing cash relative to baseline and reserve.</p>
+        <h2 data-i18n="section.forecast">13-week cash forecast</h2>
+        <p data-i18n="section.forecastHelp">Weekly closing cash relative to baseline and reserve.</p>
         <div class="legend"><span><i class="base"></i> Baseline</span><span><i class="scenario"></i> Scenario</span><span><i class="threshold"></i> Reserve</span></div>
         <svg id="chart" role="img" aria-label="Weekly closing cash comparison. Exact values in the table below." viewBox="0 0 620 260"></svg>
         <label class="week-label" for="week">Inspect week <select id="week"></select></label>
@@ -46,7 +46,7 @@
         <details><summary>View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table"><table><thead><tr><th scope="col">Week</th><th scope="col">Opening</th><th scope="col">Receipts</th><th scope="col">Suppliers</th><th scope="col">Opex</th><th scope="col">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
       </article>
       <article class="panel decision">
-        <h2>Decision lab</h2>
+        <h2 data-i18n="section.decision">Decision lab</h2>
         <label for="challenge">Business challenge</label>
         <select id="challenge"></select>
         <p id="mission" class="mission" role="status"></p>
@@ -59,55 +59,55 @@
         <label for="deferral">Defer supplier payments <output id="deferral-value" for="deferral">0%</output></label>
         <input id="deferral" type="range" min="0" max="30" value="0">
         <small>Move payments one week later under agreed terms.</small>
-        <div class="actions"><button id="preset">Apply recovery scenario</button><button id="reset">Reset scenario</button></div>
+        <div class="actions"><button id="preset" data-i18n="button.recovery">Apply recovery scenario</button><button id="reset" data-i18n="button.reset">Reset scenario</button></div>
       </article>
       <article class="panel decision">
-        <h2>Find a feasible plan</h2>
+        <h2 data-i18n="section.plan">Find a feasible plan</h2>
         <p>Search the tested policy grid for a plan that protects the reserve within the selected challenge cap. The ranking favors fewer timing changes, then the strongest reserve.</p>
-        <button id="find-plan" class="primary">Find feasible plan</button>
-        <p id="plan-result" class="highlight" role="status" aria-live="polite">No plan searched yet.</p>
+        <button id="find-plan" class="primary" data-i18n="button.findPlan">Find feasible plan</button>
+        <p id="plan-result" class="highlight" role="status" aria-live="polite" data-i18n="plan.initial">No plan searched yet.</p>
         <small>Illustrative constraints use synthetic data and agreed supplier terms. This search does not claim a global optimum.</small>
       </article>
     </section>
     <section class="panel advice" aria-labelledby="risk-heading">
-      <h2 id="risk-heading">Risk &amp; next action</h2>
+      <h2 id="risk-heading" data-i18n="section.risk">Risk &amp; next action</h2>
       <p id="recommendation"></p><p id="summary"></p>
     </section>
     <section class="panel section" id="public-data" aria-labelledby="public-data-heading">
-      <h2 id="public-data-heading">Public-data pulse</h2>
-      <p>Versioned World Bank indicators are shown separately from the fictional CFO simulation. Missing observations remain blank.</p>
+      <h2 id="public-data-heading" data-i18n="section.public">Public-data pulse</h2>
+      <p data-i18n="public.description">Versioned World Bank indicators are shown separately from the fictional CFO simulation. Missing observations remain blank.</p>
       <div id="public-data-grid" class="metrics" aria-live="polite"></div>
       <small>Snapshot period 2025 · retrieved 2026-12-05 · <a href="https://data.worldbank.org/">World Bank source</a></small>
     </section>
     <section class="panel section" id="global-explorer" aria-labelledby="global-explorer-heading">
-      <h2 id="global-explorer-heading">Worldwide country directory</h2>
-      <p>Search the UN M49 country/area baseline. Every entry is searchable even when this release has no matching World Bank observation; unavailable is never treated as zero.</p>
-      <label for="country-search">Search by country, area or ISO code</label>
-      <input id="country-search" type="search" maxlength="80" autocomplete="off" placeholder="Try Ghana, GHA or United States">
+      <h2 id="global-explorer-heading" data-i18n="section.directory">Worldwide country directory</h2>
+      <p data-i18n="directory.description">Search the UN M49 country/area baseline. Every entry is searchable even when this release has no matching World Bank observation; unavailable is never treated as zero.</p>
+      <label for="country-search" data-i18n="directory.label">Search by country, area or ISO code</label>
+      <input id="country-search" type="search" maxlength="80" autocomplete="off" placeholder="Try Ghana, GHA or United States" data-i18n-placeholder="directory.placeholder">
       <p id="directory-status" role="status" aria-live="polite"></p>
       <ul id="country-results" class="country-results"></ul>
       <small><span id="directory-source-count"></span> · <a href="https://unstats.un.org/unsd/methodology/m49/overview/">UN M49 source</a></small>
     </section>
     <section class="panel section ask" id="ask-fincore" aria-labelledby="ask-heading">
       <div class="ask-heading">
-        <div><h2 id="ask-heading">Ask FINCORE</h2><p>Ask about the cited public indicators or the fictional Meridian forecast. A compact local intent model selects the evidence workflow; deterministic tools produce the numbers and citations.</p></div>
-        <span class="badge" id="ask-model-badge">Local model · no network</span>
+      <div><h2 id="ask-heading" data-i18n="section.ask">Ask FINCORE</h2><p data-i18n="ask.description">Ask about the cited public indicators or the fictional Meridian forecast. A compact local intent model selects the evidence workflow; deterministic tools produce the numbers and citations.</p></div>
+        <span class="badge" id="ask-model-badge" data-i18n="ask.modelBadge">Local model · no network</span>
       </div>
-      <label for="ask-question">Question</label>
-      <textarea id="ask-question" rows="3" maxlength="240" placeholder="What is inflation in Poland?"></textarea>
-      <div class="actions"><button id="ask-submit" class="primary">Ask</button><button id="ask-example">Try an example</button></div>
-      <p id="ask-status" role="status" aria-live="polite">No question asked yet.</p>
+      <label for="ask-question" data-i18n="ask.label">Question</label>
+      <textarea id="ask-question" rows="3" maxlength="240" placeholder="What is inflation in Poland?" data-i18n-placeholder="ask.placeholder"></textarea>
+      <div class="actions"><button id="ask-submit" class="primary" data-i18n="button.ask">Ask</button><button id="ask-example" data-i18n="button.example">Try an example</button></div>
+      <p id="ask-status" role="status" aria-live="polite" data-i18n="ask.statusIdle">No question asked yet.</p>
       <article id="ask-answer" class="ask-answer" hidden aria-labelledby="ask-answer-heading">
-        <h3 id="ask-answer-heading">Evidence-led answer</h3>
+        <h3 id="ask-answer-heading" data-i18n="ask.answerHeading">Evidence-led answer</h3>
         <p id="ask-answer-text"></p>
         <small id="ask-method"></small>
-        <h4>Sources</h4>
+        <h4 data-i18n="ask.sources">Sources</h4>
         <ul id="ask-evidence"></ul>
         <p id="ask-followups" class="ask-followups"></p>
       </article>
     </section>
     <section class="panel section" id="performance">
-      <h2>Budget versus actual</h2>
+      <h2 data-i18n="section.performance">Budget versus actual</h2>
       <p>Prior-month synthetic operating results. Positive variance improves operating profit.</p>
       <p id="budget-summary" class="highlight"></p>
       <p id="budget-driver"></p>
@@ -124,13 +124,13 @@
     </section>
     <section class="controls section" id="controls" aria-label="Financial controls">
       <article class="panel">
-        <h2>Invoice anomaly review</h2>
+        <h2 data-i18n="section.invoice">Invoice anomaly review</h2>
         <p>Investigate duplicate references, missing purchase orders and invoices of $15,000 or more. Flags are review leads. Reviewing an invoice leaves the forecast unchanged.</p>
         <div id="audit-summary" role="status"></div>
         <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table"><table><thead><tr><th scope="col">Supplier / reference</th><th scope="col">Amount</th><th scope="col">Finding</th><th scope="col">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
       </article>
       <article class="panel">
-        <h2>Bank reconciliation</h2>
+        <h2 data-i18n="section.reconciliation">Bank reconciliation</h2>
         <p>Apply timing differences to the bank statement and unposted transactions to the ledger. The exercise uses a separate synthetic close.</p>
         <fieldset><legend>Apply adjustments</legend><div id="adjustments"></div></fieldset>
         <p id="reconciliation" class="highlight" role="status"></p>
