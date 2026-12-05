@@ -2,6 +2,8 @@
 
 FINCORE is an interactive finance portfolio project. Take the CFO seat at fictional Meridian Distribution, protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. All data are synthetic and denominated in USD.
 
+[Open the live Virtual CFO demo](https://amir-dev-stack.github.io/fincore/) · [Automated acceptance checks](https://github.com/Amir-dev-stack/fincore/actions/workflows/acceptance.yml)
+
 ## Try it in 60 seconds
 
 1. Inspect the 13-week baseline. Cash falls to −$23,000 and breaches the reserve in 12 weeks.

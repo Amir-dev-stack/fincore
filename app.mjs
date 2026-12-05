@@ -65,6 +65,10 @@ function renderScenario() {
     : latest.deferred
       ? `The reserve holds in every week. Confirm supplier agreement and schedule ${money(latest.deferred)} for week 14.`
       : 'The reserve holds in every week. Review service capacity before committing to modeled spending cuts.';
+  if (inputs.cost > challenge.maxCost) {
+    const capMessage = `Spending cuts exceed the challenge cap by ${inputs.cost - challenge.maxCost} percentage points. Lower cuts to ${challenge.maxCost}% or less, then recheck the reserve.`;
+    byId('recommendation').textContent = capMessage + ' ' + byId('recommendation').textContent;
+  }
   byId('summary').textContent = `Modeled operating savings: ${money(latest.savings)}. Closing cash after setting aside deferred payments: ${money(latest.closing - latest.deferred)}.`;
   const forecast = byId('forecast');
   forecast.replaceChildren();
@@ -107,6 +111,10 @@ function renderAudit() {
 
 function renderBudget() {
   byId('budget-summary').textContent = `Operating profit: ${money(performance.actual)} actual · ${money(performance.plan)} budget · ${signed(performance.variance)} variance`;
+  const adverseDriver = performance.rows.reduce((largest, row) => row.variance < largest.variance ? row : largest);
+  byId('budget-driver').textContent = adverseDriver.variance < 0
+    ? `Largest adverse driver: ${adverseDriver.label} (${signed(adverseDriver.variance)}).`
+    : 'All account variances are favorable or on budget.';
   for (const row of performance.rows) {
     cells(byId('budget').insertRow(), [row.label, money(row.plan), money(row.actual), signed(row.variance)]);
   }

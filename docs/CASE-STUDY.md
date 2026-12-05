@@ -25,6 +25,8 @@ The figures describe the synthetic case. A finance team would validate collectio
 
 I built FINCORE, an interactive Virtual CFO portfolio project. It puts you in charge of a fictional distributor with a $15,000 cash reserve target. Test collections, operating costs and payment terms in a 13-week forecast, then explain a budget miss and reconcile a synthetic bank close. The repository includes the methodology, automated model and browser checks, and downloadable financial reports.
 
+Try the public demo at https://amir-dev-stack.github.io/fincore/
+
 Source and case study available at https://github.com/Amir-dev-stack/fincore
 
 ## CV project description

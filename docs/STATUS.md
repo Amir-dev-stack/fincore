@@ -27,4 +27,10 @@ GitHub Pages can serve the root of `main` directly. Keep relative asset links an
 
 ### Publication checkpoint
 
-The tested MVP is on public `main` at `4647709`. GitHub reports Pages disabled and returned HTTP 403, “Resource not accessible by integration”, when asked to enable branch deployment. A repository administrator can enable it under **Settings → Pages → Deploy from a branch → main → / (root)**. The current Cloud egress policy also denied the connection to the expected Pages hostname. Verify the published URL from an environment that can reach it, then add the verified demo link to the README and announcement.
+The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The [initial Pages deployment](https://github.com/Amir-dev-stack/fincore/actions/runs/47570296814) succeeded for commit `12430fd`. The [first hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570266392) passed its Node model and Chromium browser checks. Public HTTPS returned 200 without sign-in. Pages and hosted acceptance use GitHub's public-repository infrastructure. The hosted workflow verifies changes and captures screenshots. Autonomous cloud development requires a separate verified Codex run.
+
+The Windows development checkout is `C:\Users\PC\source\FINCORE`. The separately registered Codex folder under Documents refused file creation and is not the checkout. Use the development checkout or clone public `main` into a writable directory. Keep Git configuration project-scoped.
+
+### Next development task
+
+Extend historical statement analysis with a reconciled multi-period synthetic income statement and distinguish margin, volume and pricing effects only where the fixtures support each attribution. Add WebKit and Firefox checks and verify screen-reader navigation. Keep the recruiter demo available while improvements go through review. To recover the live site, identify the last green revision in Actions, revert the failing change on `main`, and run the public smoke suite after Pages redeploys.
