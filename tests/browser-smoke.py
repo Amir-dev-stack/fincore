@@ -52,6 +52,9 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#recommendation")).to_contain_text("exceed the challenge cap by 6 percentage points")
         page.get_by_role("button", name="Apply recovery scenario").click()
         expect(page.locator("#mission")).to_contain_text("Challenge met")
+        page.get_by_role("button", name="Find feasible plan").click()
+        expect(page.locator("#plan-result")).to_contain_text("Plan found:")
+        expect(page.locator("#plan-result")).to_contain_text("Lowest cash")
         expect(page.locator("#budget-summary")).to_contain_text("$9,400 actual")
         expect(page.locator("#budget-summary")).to_contain_text("-$14,600 variance")
         expect(page.locator("#budget-driver")).to_contain_text("(-$12,000)")
@@ -72,6 +75,7 @@ def check(url, browser_name, executable, screenshots):
         assert report["reconciliation"]["difference"] == 0
         assert report["budget"]["variance"] == -1460000
         assert report["incomeStatement"][-1]["operatingProfit"] == 940000
+        assert report["decisionSearch"]["policy"]["cost"] == 14
         assert report["challenge"]["met"]
         assert report["reviewedInvoiceIds"] == ["A01"]
         with page.expect_download() as download:

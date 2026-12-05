@@ -7,7 +7,7 @@ FINCORE is an interactive finance portfolio project. Take the CFO seat at fictio
 ## Try it in 60 seconds
 
 1. Inspect the 13-week baseline. Cash falls to −$23,000 and breaches the reserve in 12 weeks.
-2. Apply the recovery scenario or move the three policy sliders yourself. Inspect a week in the chart, then trace it through the reconciliation table.
+2. Apply the recovery scenario or move the three policy sliders yourself. Use Find a feasible plan to search the tested policy grid under the selected challenge cap. Inspect a week in the chart, then trace it through the reconciliation table.
 3. Switch to the cost-capped challenge, explain the operating profit variance, compare income statements across two months, and apply the four bank reconciliation adjustments.
 4. Download a decision brief with the evidence or open the forecast CSV in a spreadsheet.
 

@@ -1,4 +1,4 @@
-import {audit, baselinePolicy, reserve, simulate} from './model.mjs';
+import {audit, baselinePolicy, findFeasiblePolicies, reserve, simulate} from './model.mjs';
 import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from './analytics.mjs';
 
 const byId = id => document.getElementById(id);
@@ -13,6 +13,7 @@ const reviewed = new Set();
 const keys = Object.keys(baselinePolicy);
 const policy = () => Object.fromEntries(keys.map(key => [key, Number(byId(key).value)]));
 let latest = baseline;
+let latestPlan = null;
 
 function chart() {
   const values = [...baseline.rows, ...latest.rows].map(row => row.closing);
@@ -160,7 +161,8 @@ function exportBrief() {
     invoiceReview: audit(),
     reviewedInvoiceIds: [...reviewed],
     recommendation: byId('recommendation').textContent,
-    assumptions: 'Collections shift one week earlier. Supplier payments shift one week later under agreed terms. Spending cuts exclude operational impacts. Invoice flags require investigation.'
+    assumptions: 'Collections shift one week earlier. Supplier payments shift one week later under agreed terms. Spending cuts exclude operational impacts. Invoice flags require investigation.',
+    decisionSearch: latestPlan
   };
   download('fincore-decision-brief.json', JSON.stringify(report, null, 2), 'application/json');
 }
@@ -204,6 +206,14 @@ byId('challenge').addEventListener('change', renderScenario);
 byId('week').addEventListener('change', chart);
 byId('adjustments').addEventListener('change', renderReconciliation);
 byId('preset').addEventListener('click', () => applyPolicy({collections: 40, cost: challenges[byId('challenge').value].maxCost, deferral: 30}));
+byId('find-plan').addEventListener('click', () => {
+  const challenge = challenges[byId('challenge').value];
+  const plans = findFeasiblePolicies({minimumReserve: challenge.minimum, maxCost: challenge.maxCost});
+  latestPlan = plans[0] || null;
+  byId('plan-result').textContent = latestPlan
+    ? `Plan found: ${latestPlan.policy.collections}% collections, ${latestPlan.policy.cost}% cost cuts, ${latestPlan.policy.deferral}% deferral. Lowest cash ${money(latestPlan.scenario.lowest)} · deferred liability ${money(latestPlan.scenario.deferred)}.`
+    : 'No feasible plan exists inside the selected constraints.';
+});
 byId('reset').addEventListener('click', () => applyPolicy(baselinePolicy));
 byId('export').addEventListener('click', exportBrief);
 byId('csv').addEventListener('click', exportForecast);

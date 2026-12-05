@@ -42,3 +42,20 @@ export function audit(items=invoices){
   const counts=new Map(); for(const i of items)counts.set(key(i),(counts.get(key(i))||0)+1);
   return items.map(i=>({...i,reasons:[...(counts.get(key(i))>1?['Duplicate vendor / invoice reference']:[]),...(!i.po?['Missing purchase order']:[]),...(i.amount>=1500000?['High-value review threshold']:[])]}));
 }
+export function findFeasiblePolicies({minimumReserve=reserve,maxCost=limits.cost,maxCollections=limits.collections,maxDeferral=limits.deferral}={}){
+  for(const [name,value] of Object.entries({minimumReserve,maxCost,maxCollections,maxDeferral})){
+    if(!Number.isInteger(value) || value<0) throw new RangeError(`Invalid ${name}`);
+  }
+  if(maxCost>limits.cost || maxCollections>limits.collections || maxDeferral>limits.deferral) throw new RangeError(`Decision search exceeds model limits`);
+  const feasible=[];
+  for(let collections=0;collections<=maxCollections;collections++)
+    for(let cost=0;cost<=maxCost;cost++)
+      for(let deferral=0;deferral<=maxDeferral;deferral++){
+        const policy={collections,cost,deferral};
+        const scenario=simulate(policy);
+        if(scenario.lowest<minimumReserve) continue;
+        feasible.push({policy,scenario,disruption:collections+deferral});
+      }
+  feasible.sort((a,b)=>a.disruption-b.disruption||b.scenario.lowest-a.scenario.lowest||a.scenario.deferred-b.scenario.deferred||a.policy.cost-b.policy.cost||a.policy.collections-b.policy.collections||a.policy.deferral-b.policy.deferral);
+  return feasible;
+}

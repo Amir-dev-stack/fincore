@@ -59,6 +59,13 @@
         <small>Move payments one week later under agreed terms.</small>
         <div class="actions"><button id="preset">Apply recovery scenario</button><button id="reset">Reset scenario</button></div>
       </article>
+      <article class="panel decision">
+        <h2>Find a feasible plan</h2>
+        <p>Search the tested policy grid for a plan that protects the reserve within the selected challenge cap. The ranking favors fewer timing changes, then the strongest reserve.</p>
+        <button id="find-plan" class="primary">Find feasible plan</button>
+        <p id="plan-result" class="highlight" role="status" aria-live="polite">No plan searched yet.</p>
+        <small>Illustrative constraints use synthetic data and agreed supplier terms. This search does not claim a global optimum.</small>
+      </article>
     </section>
     <section class="panel advice" aria-labelledby="risk-heading">
       <h2 id="risk-heading">Risk &amp; next action</h2>
