@@ -5,3 +5,6 @@
 - Public site loads without login, broken paths or external service dependency; verify keyboard, focus, mobile 375px, contrast, reduced motion, accessible labels and console errors in actual browsers.
 - README explains value, architecture, run, tests and limitations. Decision brief reconciles to model. Recruiter understands value in 60 seconds.
 - Verify source license/asset terms, record release SHA, test output and public URL. No fictional achievements or guaranteed savings.
+
+## Mandatory security acceptance
+All applicable checks in [SECURITY-CHECKLIST.md](SECURITY-CHECKLIST.md) must have verified evidence, including secret exposure review, dependency and injection checks, workflow permissions and actual deployment security. No unresolved critical/high findings or missing required evidence. Deadline pressure is not an exception. Record limitations honestly and handle sensitive findings according to [SECURITY.md](../SECURITY.md).
