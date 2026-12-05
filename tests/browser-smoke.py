@@ -31,6 +31,8 @@ def check(url, browser_name, executable, screenshots):
         assert "Executive cash indicators" in accessibility_snapshot
         assert "Scenario analysis" in accessibility_snapshot
         assert "Financial controls" in accessibility_snapshot
+        expect(page.locator("#public-data-grid article")).to_have_count(3)
+        expect(page.locator("#public-data-grid")).to_have_attribute("data-provider", "World Bank")
         page.locator("#collections").focus()
         page.keyboard.press("ArrowRight")
         expect(page.locator("#collections-value")).to_have_text("1%")

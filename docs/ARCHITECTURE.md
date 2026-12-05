@@ -31,6 +31,7 @@ Keep the original cash fixture and scenario engine in `model.mjs`. Add `analytic
 | Invoice review | Normalized vendor and number detect duplicate candidates. Separate checks flag missing POs and values of at least $15,000. Review status is local to the tab. |
 | Challenge and risk | Challenge scoring checks each weekly close against the reserve and enforces the selected spending cap. The recommendation explains the largest reserve gap or the remaining deferred obligation. |
 | Decision search | Enumerate the tested integer policy grid within validated reserve and challenge limits. Rank feasible plans by fewer timing changes, strongest reserve, lower deferred liability and deterministic policy tie-breakers. Report no plan when the constraints are infeasible. |
+| Public-data pulse | Render a versioned World Bank snapshot with provider, period, indicator definitions and missing values preserved. Keep public observations separate from synthetic scenario calculations. |
 | Exports | JSON records live inputs, integer-cent model output, challenge status, budget variance, selected decision-search result and control decisions. CSV reports the 13 weeks in USD to two decimal places. |
 
 The preset is an illustrative policy combination. Collection and payment timing conserve amounts, while modeled operating cuts reduce forecast costs. Service impacts, supplier acceptance, and forecast probability are outside the fixture.

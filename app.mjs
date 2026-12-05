@@ -1,5 +1,6 @@
 import {audit, baselinePolicy, findFeasiblePolicies, reserve, simulate} from './model.mjs';
 import {adjustments, budgetVariance, challengeMet, challenges, incomeStatement, reconcile} from './analytics.mjs';
+import {publicDataDefinitions, publicDataRows, publicDataSnapshot} from './public-data.mjs';
 
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 0});
@@ -45,6 +46,24 @@ function cells(row, values) {
     const cell = row.insertCell();
     cell.textContent = value;
   }
+}
+
+function renderPublicData() {
+  const grid = byId('public-data-grid');
+  for (const row of publicDataRows()) {
+    const card = document.createElement('article');
+    const heading = document.createElement('strong');
+    heading.textContent = row.country;
+    card.append(heading);
+    for (const metric of Object.keys(publicDataDefinitions)) {
+      const value = row.values[metric];
+      const line = document.createElement('span');
+      line.textContent = `${publicDataDefinitions[metric].label}: ${value == null ? 'Missing' : value.toFixed(1) + '%'}`;
+      card.append(line);
+    }
+    grid.append(card);
+  }
+  grid.dataset.provider = publicDataSnapshot.provider;
 }
 
 function renderScenario() {
@@ -217,6 +236,7 @@ byId('find-plan').addEventListener('click', () => {
 byId('reset').addEventListener('click', () => applyPolicy(baselinePolicy));
 byId('export').addEventListener('click', exportBrief);
 byId('csv').addEventListener('click', exportForecast);
+renderPublicData();
 renderScenario();
 renderAudit();
 renderBudget();

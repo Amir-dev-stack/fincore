@@ -1,6 +1,6 @@
 # FINCORE | Virtual CFO
 
-FINCORE is an interactive finance portfolio project. Take the CFO seat at fictional Meridian Distribution, protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. All data are synthetic and denominated in USD.
+FINCORE is an interactive finance portfolio project. Take the CFO seat at fictional Meridian Distribution, protect a $15,000 cash reserve, explain budget misses, and investigate invoice and bank reconciliation exceptions. The CFO model is synthetic and denominated in USD; a separate, versioned World Bank pulse adds clearly sourced public indicators.
 
 [Open the live Virtual CFO demo](https://amir-dev-stack.github.io/fincore/) · [Automated acceptance checks](https://github.com/Amir-dev-stack/fincore/actions/workflows/acceptance.yml)
 
@@ -30,6 +30,6 @@ Open port 3000 in a modern browser. The browser smoke suite requires Python Play
 python tests/browser-smoke.py --browser chromium --executable /usr/bin/chromium
 ```
 
-[Architecture and formulas](docs/ARCHITECTURE.md) · [Release roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Status and handover](docs/STATUS.md)
+[Architecture and formulas](docs/ARCHITECTURE.md) · [Public-data dictionary](docs/PUBLIC-DATA-DICTIONARY.md) · [Release roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Status and handover](docs/STATUS.md)
 
 This educational project uses illustrative forecasts and does not provide financial advice.
