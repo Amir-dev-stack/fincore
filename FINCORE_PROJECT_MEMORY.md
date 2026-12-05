@@ -17,3 +17,6 @@ Record new verified decisions with ID/date/source/scope/rationale; completed tas
 
 ## D06 — Owner approval
 Owner explicitly approved the FINCORE development and coordination plan. Canonical scope: docs/OWNER-MANDATE.md. Includes routine project-scoped autonomous work and verified free deployment, not unrestricted privileges, spending, security exceptions or other projects. Preserve earlier decisions and verify actual permissions.
+
+## D07 — Business value extension approved
+Owner approved the proposed opportunity discovery, decision evaluation, cross-functional value and measurement-loop direction. See docs/BUSINESS-VALUE.md. This extends existing modules; it does not authorize private data ingestion, paid services, other-project changes or security exceptions. Implementation and verification remain pending.
