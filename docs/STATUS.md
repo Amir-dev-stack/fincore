@@ -27,7 +27,7 @@ GitHub Pages can serve the root of `main` directly. Keep relative asset links an
 
 ### Publication checkpoint
 
-The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The latest Pages deployment succeeded for commit `b5cd5eb`. The [latest hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570540057) passed its nine Node model tests and Chromium browser checks. Public HTTPS returned 200 without sign-in. The hosted workflow now runs the browser suite across Chromium, Firefox and WebKit. Autonomous cloud development requires a separate verified Codex run.
+The [public FINCORE demo](https://amir-dev-stack.github.io/fincore/) is served by GitHub Pages from the root of public `main`. The latest Pages deployment completed for commit `3151480`. The [cross-browser hosted acceptance run](https://github.com/Amir-dev-stack/fincore/actions/runs/47570950203) passed its nine Node model tests and Chromium, Firefox, and WebKit browser checks. Public HTTPS returned 200 without sign-in. Autonomous cloud development requires a separate verified Codex run.
 
 The Windows development checkout is `C:\Users\PC\source\FINCORE`. The separately registered Codex folder under Documents refused file creation and is not the checkout. Use the development checkout or clone public `main` into a writable directory. Keep Git configuration project-scoped.
 

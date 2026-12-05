@@ -6,8 +6,8 @@ Coordination: [GitHub issue #2](https://github.com/Amir-dev-stack/fincore/issues
 
 | ID | State | Item | Evidence / next action | Owner action |
 |---|---|---|---|---|
-| N01 | Pending verification | Browser integration | Run tests/browser-smoke.py in an authorized browser environment; previous environment blocked execution | None established |
-| N02 | Pending verification | Public website | Run release checks, verify authorized free hosting and publish; confirm real URL | Only if hosting permission unavailable |
+| N01 | Resolved | Browser integration | Local Chrome and hosted Chromium, Firefox, and WebKit runs passed in GitHub Actions run 47570950203 | None |
+| N02 | Resolved | Public website | GitHub Pages is built from `main`; HTTPS demo returned 200 and the latest Pages build completed for commit `3151480` | None |
 | N03 | Pending verification | Persistent Codex execution | Verify actual project registration, goal and runtime availability | Only if external authorization necessary |
 
 These are historical pending checks, not confirmed current failures. Reconcile with current evidence before reporting.
