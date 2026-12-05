@@ -9,3 +9,6 @@ Deliver an attractive, accessible, public recruiter-facing CFO simulator by 2026
 - Add automated model tests and browser smoke tests where tooling is available. Keep every calculation traceable and show synthetic data labels. Use integer cents or document rounding and test edge cases.
 - Run tests, capture actual outputs, update docs/STATUS.md with completed work, blockers and next ticket. Never claim browser or deployment checks unless executed. Avoid unrelated refactoring. Cut optional features before compromising release date.
 - If an external blocker occurs, continue independent work and document the exact owner action. Do not reuse another project's infrastructure or credentials.
+
+## Mandatory coordination and problem reporting
+Read docs/DEVELOPMENT-NOTES.md and GitHub issue #2 at each session start. Maintain the notes and post concise, sanitized issue #2 updates at meaningful milestones, whenever blockers appear/change/resolve, and before handover. Report evidence, attempted fixes, impact, next steps, verified tests and exact owner action only if needed. Continue unblocked work; avoid redundant retries. This repository is public; never include secrets, personal data, sensitive logs or exploitable details. Initial verified MVP target is 24 hours when feasible, with the original two-week release target as fallback; never bypass acceptance checks.
