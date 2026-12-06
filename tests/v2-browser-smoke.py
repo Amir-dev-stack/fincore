@@ -54,6 +54,13 @@ def check(url, browser_name, executable, screenshots):
         page.get_by_role("button", name="Report", exact=True).click()
         expect(page.locator("#view-report-panel table")).to_be_visible()
         expect(page.locator("#view-report-panel")).to_contain_text("Investor evidence brief")
+        expect(page.locator("#studio-panel")).to_contain_text("Dashboard and report studio")
+        page.locator("#studio-add-select").select_option("scatter")
+        page.locator("#studio-add").click()
+        expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 5 / 12")
+        with page.expect_download() as download:
+            page.locator("#studio-export").click()
+        assert download.value.suggested_filename.endswith("studio-layout.json")
         page.locator("#compare-country").select_option("DEU")
         page.get_by_role("button", name="Add peer").click()
         expect(page.locator("#comparison-list")).to_contain_text("Germany")

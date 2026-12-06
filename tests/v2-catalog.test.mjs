@@ -6,6 +6,7 @@ import {getRegionalInfrastructureObservation, getRegionalObservation, getRegiona
 import {mapViewBox} from '../v2/src/map.mjs';
 import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
 import {evaluateAllVisualizations, evaluateVisualization, listVisualizationTypes} from '../v2/src/visualizations.mjs';
+import {defaultStudioState, moveStudioWidget, normalizeStudioState, studioPayload, toggleStudioWidget} from '../v2/src/studio.mjs';
 
 test('V2 catalog preserves the complete country spine and explicit missingness', () => {
   assert.equal(catalogMetadata.countryCount, 248);
@@ -69,4 +70,17 @@ test('V2 visualization registry explains valid and invalid data shapes', () => {
   assert.ok(shape.find((entry) => entry.id === 'table')?.supported);
   assert.ok(shape.find((entry) => entry.id === 'line')?.supported);
   assert.equal(shape.filter((entry) => entry.supported).length, 14);
+});
+
+test('V2 studio state is bounded, reorderable and exportable', () => {
+  const defaults = defaultStudioState();
+  assert.deepEqual(defaults.map((widget) => widget.visualizationId), ['report', 'table', 'line', 'bar']);
+  const normalized = normalizeStudioState([{visualizationId: 'line'}, {visualizationId: 'line'}, {visualizationId: 'not-real'}]);
+  assert.deepEqual(normalized.map((widget) => widget.visualizationId), ['line']);
+  assert.deepEqual(moveStudioWidget(defaults, 'bar', -1).map((widget) => widget.visualizationId), ['report', 'table', 'bar', 'line']);
+  assert.deepEqual(toggleStudioWidget(defaults, 'scatter').at(-1).visualizationId, 'scatter');
+  const payload = studioPayload({country: getCountry('POL'), regionId: 'PL-PM', locale: 'en', widgets: defaults});
+  assert.equal(payload.schema, 'fincore-v2-studio-layout-v1');
+  assert.equal(payload.geography.regionId, 'PL-PM');
+  assert.equal(payload.widgets[0].order, 0);
 });

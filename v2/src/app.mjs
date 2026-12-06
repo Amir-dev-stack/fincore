@@ -4,10 +4,13 @@ import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
 import {renderChart, renderProfile, renderReport, renderTable, renderText} from './views.mjs';
 import {downloadText, investorReportPayload, recordsToCsv, reportPayload} from './export.mjs';
 import {normalizeLocale, translate} from './i18n.mjs';
+import {defaultStudioState, moveStudioWidget, normalizeStudioState, renderStudio, studioPayload, toggleStudioWidget} from './studio.mjs';
 
 const savedLocale = typeof localStorage === 'undefined' ? '' : localStorage.getItem('fincore-v2-locale');
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
-const state = {locale: normalizeLocale(savedLocale || browserLocale), query: '', continent: '', selectedCode: 'POL', selectedIndicator: 'gdpGrowth', period: catalogMetadata.observationPeriod, selectedRegionId: 'POL', view: 'map', comparisonCodes: [], mapZoom: 1, geometry: null};
+let savedStudio = [];
+try { savedStudio = typeof localStorage === 'undefined' ? [] : JSON.parse(localStorage.getItem('fincore-v2-studio') || 'null'); } catch { savedStudio = []; }
+const state = {locale: normalizeLocale(savedLocale || browserLocale), query: '', continent: '', selectedCode: 'POL', selectedIndicator: 'gdpGrowth', period: catalogMetadata.observationPeriod, selectedRegionId: 'POL', view: 'map', comparisonCodes: [], mapZoom: 1, geometry: null, studioWidgets: normalizeStudioState(savedStudio)};
 const $ = (id) => document.getElementById(id);
 const t = (key, values = {}) => translate(key, state.locale, values);
 const number = (value) => value === null || value === undefined ? '—' : new Intl.NumberFormat(state.locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value);
@@ -70,7 +73,12 @@ function renderMap() {
   $('map-status').textContent = t('status.map', {matched: summary.matched, total: summary.total}); setMapZoom($('world-map'), state.mapZoom);
 }
 
-function render() { renderCountryResults(); renderMap(); renderProfileAndViews(); }
+function persistStudio() { if (typeof localStorage !== 'undefined') localStorage.setItem('fincore-v2-studio', JSON.stringify(state.studioWidgets)); }
+function renderStudioPanel() {
+  renderStudio($('studio-panel'), {widgets: state.studioWidgets, shape: {time: true, quantitative: true, category: true, series: true, singleQuantitative: true}, t, onAdd: (visualizationId) => { state.studioWidgets = toggleStudioWidget(state.studioWidgets, visualizationId); persistStudio(); renderStudioPanel(); }, onMove: (visualizationId, direction) => { state.studioWidgets = moveStudioWidget(state.studioWidgets, visualizationId, direction); persistStudio(); renderStudioPanel(); }, onRemove: (visualizationId) => { state.studioWidgets = toggleStudioWidget(state.studioWidgets, visualizationId); persistStudio(); renderStudioPanel(); }, onReset: () => { state.studioWidgets = defaultStudioState(); persistStudio(); renderStudioPanel(); }, onExport: () => { const payload = studioPayload({country: selectedCountry(), regionId: selectedRegion().id, locale: state.locale, widgets: state.studioWidgets}); downloadText(document, `fincore-v2-${selectedCountry().code}-studio-layout.json`, JSON.stringify(payload, null, 2), 'application/json'); }});
+}
+
+function render() { renderCountryResults(); renderMap(); renderProfileAndViews(); renderStudioPanel(); }
 
 function wire() {
   $('search').addEventListener('input', (event) => { state.query = event.target.value; renderCountryResults(); });

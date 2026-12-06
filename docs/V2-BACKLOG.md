@@ -17,7 +17,7 @@ The queue follows the owner-approved dependency order. Each ticket is deliberate
 | V2-P2-01 | P2 | Company/startup/wealth directories from permitted official disclosures | Entity provenance and no-fabrication tests | Queued |
 | V2-P2-02 | P2 | Risk, travel, work, study and benefits modules with freshness metadata | Module-specific source-backed browser journeys | Queued |
 | V2-P2-03 | P2 | Visualization registry and valid chart adapters (38 named types staged by data shape) | Capability tests; unsupported combinations explain why | In progress — 38-type capability registry and unsupported-shape explanations implemented; hosted acceptance [47660515491](https://github.com/Amir-dev-stack/fincore/actions/runs/47660515491); renderer adapters remain queued |
-| V2-P2-04 | P2 | Dashboard/report builder with keyboard alternative to drag/drop | Persistence, export, mobile and accessibility evidence | Queued |
+| V2-P2-04 | P2 | Dashboard/report builder with keyboard alternative to drag/drop | Persistence, export, mobile and accessibility evidence | In progress — bounded keyboard-friendly studio supports add/remove/reorder/reset, local persistence and layout JSON export; renderer adapters remain separate |
 
 ## Working rule
 
