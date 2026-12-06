@@ -1,11 +1,11 @@
 import {catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listIndicators, listPeriods, rankCountries, searchCountries, sourceRegistry} from './catalog.mjs';
-import {getRegionalHistory, getRegionalInfrastructureHistory, getRegionalObservation, getRegionalTourismHistory, listRegions, getRegionalSource} from './regions.mjs';
+import {getRegionalHistory, getRegionalInfrastructureHistory, getRegionalInfrastructureObservation, getRegionalObservation, getRegionalTourismHistory, getRegionalTourismObservation, listRegions, getRegionalSource} from './regions.mjs';
 import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
 import {renderChart, renderProfile, renderReport, renderTable, renderText} from './views.mjs';
 import {downloadText, investorReportPayload, recordsToCsv, reportPayload} from './export.mjs';
 import {normalizeLocale, translate} from './i18n.mjs';
 import {defaultStudioState, moveStudioWidget, normalizeStudioState, renderStudio, studioPayload, toggleStudioWidget} from './studio.mjs';
-import {domainForIndicator, indicatorsForDomain, listDomains, taxonomyCoverage} from './taxonomy.mjs';
+import {domainForIndicator, evidenceForDomain, indicatorsForDomain, listDomains, taxonomyCoverage} from './taxonomy.mjs';
 
 const savedLocale = typeof localStorage === 'undefined' ? '' : localStorage.getItem('fincore-v2-locale');
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
@@ -22,6 +22,14 @@ function selectedIndicator() { return getIndicator(state.selectedIndicator) ?? g
 function selectedRegion() { return listRegions(state.selectedCode).find((region) => region.id === state.selectedRegionId) ?? listRegions(state.selectedCode)[0] ?? {id: state.selectedCode, coverage: 'available', sourceId: 'unM49'}; }
 function countryLabel(country) { return country.names[state.locale] ?? country.name; }
 function regionalSource(region) { const source = getRegionalSource(region); return source ? {...source, url: region?.bdlId ? source.url.replace('{bdlId}', region.bdlId) : source.url} : null; }
+function taxonomyEvidence(evidenceId, regionId, period) {
+  if (evidenceId === 'regionalPopulation') return getRegionalObservation(regionId, period);
+  if (evidenceId === 'tourismBeds') return getRegionalTourismObservation(regionId, 'bedPlacesPer1000', period);
+  if (evidenceId === 'tourismNights') return getRegionalTourismObservation(regionId, 'nightsPer1000', period);
+  if (evidenceId === 'tourismTourists') return getRegionalTourismObservation(regionId, 'touristsPer1000', period);
+  if (evidenceId === 'infrastructureCars') return getRegionalInfrastructureObservation(regionId, 'passengerCarsPer1000', period);
+  return null;
+}
 
 function applyLocale() {
   document.documentElement.lang = state.locale;
@@ -59,13 +67,22 @@ function renderTaxonomy() {
     const details = document.createElement('details'); details.className = `taxonomy-domain ${domain.status}`; details.open = domain.id === domainForIndicator(selected.id)?.id;
     const summary = document.createElement('summary'); summary.textContent = domain.label[state.locale] ?? domain.label.en;
     const badge = document.createElement('span'); badge.className = `taxonomy-status ${domain.status}`; badge.textContent = t(`taxonomy.${domain.status}`); summary.append(' ', badge); details.append(summary);
-    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: state.selectedCode, period: state.period, getObservation});
-    const status = document.createElement('p'); status.className = 'taxonomy-coverage'; status.textContent = domain.indicatorIds.length ? t('taxonomy.available', {available: coverage.available, total: coverage.total}) : t(`taxonomy.${domain.status}`); details.append(status);
+    const regionId = selectedRegion().id;
+    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: regionId, period: state.period, getObservation, getEvidence: taxonomyEvidence});
+    const status = document.createElement('p'); status.className = 'taxonomy-coverage'; status.textContent = coverage.total ? t(domain.evidenceIds.length ? 'taxonomy.recordsAvailable' : 'taxonomy.available', {available: coverage.available, total: coverage.total}) : t(`taxonomy.${domain.status}`); details.append(status);
     const domainIndicators = indicatorsForDomain(domain.id, indicators);
     if (domainIndicators.length) {
       const list = document.createElement('ul'); list.className = 'taxonomy-indicators';
       for (const indicator of domainIndicators) { const item = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.className = `taxonomy-indicator${indicator.id === selected.id ? ' selected' : ''}`; button.setAttribute('aria-label', t('taxonomy.select', {label: t(indicator.labelKey)})); button.setAttribute('aria-pressed', String(indicator.id === selected.id)); button.textContent = t(indicator.labelKey); button.addEventListener('click', () => { state.selectedIndicator = indicator.id; renderControls(); render(); }); item.append(button); list.append(item); }
       details.append(list);
+    }
+    const domainEvidence = evidenceForDomain(domain.id);
+    if (domainEvidence.length) {
+      const evidenceList = document.createElement('ul'); evidenceList.className = 'taxonomy-evidence';
+      for (const evidence of domainEvidence) {
+        const record = coverage.records.find((entry) => entry.evidenceId === evidence.id); const item = document.createElement('li'); const label = document.createElement('span'); label.textContent = t(evidence.labelKey); const availability = document.createElement('span'); availability.className = record?.available ? 'taxonomy-evidence-available' : 'taxonomy-evidence-unavailable'; availability.textContent = record?.available ? t('taxonomy.evidenceAvailable') : t('taxonomy.evidenceUnavailable'); item.append(label, ' · ', availability); evidenceList.append(item);
+      }
+      details.append(evidenceList);
     }
     container.append(details);
   }
