@@ -14,6 +14,7 @@ This matrix is the authoritative scope ledger for the owner-approved Global Inte
 | V2-G06 | Map / chart / table / text switcher and selected-country comparison | Same canonical records; missing values preserved | `v2/src/views.mjs` | View-state and comparison tests | Foundation |
 | V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests; hosted download smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 | V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
+| V2-G09 | Expandable 31-domain taxonomy and selected-period source-backed rankings | `v2/src/taxonomy.mjs`; World Bank history records | `v2/src/app.mjs`, taxonomy tree and ranking panel | Taxonomy smoke [47671062966](https://github.com/Amir-dev-stack/fincore/actions/runs/47671062966); ranking smoke [47671610938](https://github.com/Amir-dev-stack/fincore/actions/runs/47671610938) | Foundation slice verified; queued domains remain explicit |
 
 ## GIE-01 indicator domains
 
@@ -22,8 +23,8 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | Domain | Required coverage | Initial source candidates | State |
 | --- | --- | --- | --- |
 | 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49, Natural Earth, national statistical offices | Queued |
-| 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Queued |
-| 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation: six World Bank indicators (growth, inflation, unemployment, GDP per capita, population, life expectancy); 2020–2025 history slice added with an explicit 2025 life-expectancy gap |
+| 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Foundation slice: population and life-expectancy history are source-backed for the six-period World Bank asset; broader demographic coverage queued |
+| 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation slice: growth, inflation, unemployment and GDP per capita are source-backed for 2020–2025; broader macro coverage queued |
 | 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |
 | 05 Companies | Public-company facts, statements, formation/closures/insolvencies | Official exchanges, filings, registries | Queued |
 | 06 Startups/innovation | Startups, funding, patents, AI, survival and support | Official registries, WIPO, national agencies | Queued |
@@ -62,8 +63,8 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | GIE-11–15 | Lawful aggregate dark-economy, hidden-risk, environmental/geopolitical layers and integrity status | Queued; primary-source and privacy review required |
 | GIE-16–19 | Separate traveler guide, arrival/transport/money/scam/attraction/itinerary workflows | Queued; official travel sources and freshness policy required |
 | GIE-20–29 | Living, work, study, shopping, projects, benefits, culture, comparison, updates and purpose-first navigation | Queued; source registry and time-sensitive acceptance required |
-| GIE-30–34 | 38 named visualization types, interaction/export engine, reports and dashboard studio | Foundation slice: report table/source appendix/JSON export, 38-type data-shape capability registry with explicit unsupported reasons, keyboard-friendly studio layout persistence/export, and first line/bar/table/report previews; remaining renderer adapters and full drag/drop studio remain queued |
+| GIE-30–34 | 38 named visualization types, interaction/export engine, reports and dashboard studio | Foundation slice: report table/source appendix/JSON export, 38-type data-shape capability registry with explicit unsupported reasons, keyboard-friendly studio layout persistence/export, first sourced previews, and public Sites deployment; remaining renderer adapters and full drag/drop studio remain queued |
 
 ## Release truth
 
-V1 is preserved on `archive/fincore-v1-2026-12-06`. V2 is developed on `rebuild/fincore-v2` and is not production-ready until the relevant rows have source-backed tests, browser evidence, security review and a verified deployment. The public Pages configuration still serves V1 from `main` as of 2026-12-06; this is recorded as an owner/platform blocker in issue #2. No V2 data is presented as complete, live, universal or investment advice.
+V1 is preserved on `archive/fincore-v1-2026-12-06`. V2 is developed on `rebuild/fincore-v2`; its verified foundation is publicly deployed through [FINCORE Global Intelligence Engine](https://fincore-global-intelligence.sunny-bat-5304.chatgpt.site), while the public Pages configuration still serves preserved V1 from `main`. No V2 data is presented as complete, universal or investment advice; queued domains and unsupported renderer combinations remain explicit.
