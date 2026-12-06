@@ -14,7 +14,7 @@ This matrix is the authoritative scope ledger for the owner-approved Global Inte
 | V2-G06 | Map / chart / table / text switcher and selected-country comparison | Same canonical records; missing values preserved | `v2/src/views.mjs` | View-state and comparison tests | Foundation |
 | V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests; hosted download smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 | V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
-| V2-G09 | Expandable 31-domain taxonomy and selected-period source-backed rankings | `v2/src/taxonomy.mjs`; World Bank history and Statistics Poland regional records | `v2/src/app.mjs`, taxonomy tree and ranking panel | Hosted smoke [47674649354](https://github.com/Amir-dev-stack/fincore/actions/runs/47674649354) verifies selected country/region/period coverage, taxonomy evidence and rankings | Foundation slice verified; queued domains remain explicit |
+| V2-G09 | Expandable 31-domain taxonomy and selected-period source-backed rankings | `v2/src/taxonomy.mjs`; UN M49/Natural Earth, World Bank history and Statistics Poland regional records | `v2/src/app.mjs`, taxonomy tree and ranking panel | Hosted smoke [47675396095](https://github.com/Amir-dev-stack/fincore/actions/runs/47675396095) verifies selected country/region/period coverage, geography evidence, regional evidence and rankings | Foundation slice verified; queued domains remain explicit |
 
 ## GIE-01 indicator domains
 
@@ -22,7 +22,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 
 | Domain | Required coverage | Initial source candidates | State |
 | --- | --- | --- | --- |
-| 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49, Natural Earth, national statistical offices | Queued |
+| 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49 and Natural Earth versioned snapshots | Foundation subset: UN M49/ISO classification and Natural Earth geometry are source-backed for the country spine; capitals, area, borders, languages, currency, time zones and divisions remain queued |
 | 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Foundation slice: population and life-expectancy history are source-backed for the six-period World Bank asset; broader demographic coverage queued |
 | 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation slice: growth, inflation, unemployment and GDP per capita are source-backed for 2020–2025; broader macro coverage queued |
 | 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |
