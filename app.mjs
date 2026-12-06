@@ -90,7 +90,7 @@ function renderDirectory(query = '') {
     const name = document.createElement('strong');
     name.textContent = entry.name;
     const code = document.createElement('span');
-    code.textContent = `ISO ${entry.alpha3} · M49 ${entry.m49} · ${entry.region || 'Region not assigned'}`;
+    code.textContent = `ISO ${entry.alpha3} · M49 ${entry.m49} · ${entry.region || t('directory.regionUnknown')}`;
     const coverage = document.createElement('span');
     coverage.textContent = observed.has(entry.alpha3) ? t('directory.available') : t('directory.only');
     coverage.className = observed.has(entry.alpha3) ? 'coverage available' : 'coverage';
@@ -147,6 +147,7 @@ function askFincore() {
 
 function applyLocale() {
   document.documentElement.lang = currentLocale;
+  document.title = t('page.title');
   byId('locale').value = currentLocale;
   for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
   for (const element of document.querySelectorAll('[data-i18n-placeholder]')) element.placeholder = t(element.dataset.i18nPlaceholder);

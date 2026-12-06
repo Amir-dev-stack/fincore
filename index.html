@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip" href="#main" data-i18n="skip.main">Skip to main content</a>
   <aside class="sidebar">
-    <a class="brand" href="#main"><span class="mark" aria-hidden="true">F</span><span>FINCORE<small>Finance workspace</small></span></a>
+    <a class="brand" href="#main"><span class="mark" aria-hidden="true">F</span><span>FINCORE<small data-i18n="brand.workspace">Finance workspace</small></span></a>
     <nav aria-label="Workspace" data-i18n-aria-label="aria.workspace">
       <a href="#main" data-i18n="nav.overview">Overview</a>
       <a href="#forecast-section" data-i18n="nav.cash">Cash forecast</a>
@@ -21,7 +21,7 @@
       <a href="#performance" data-i18n="nav.performance">Budget performance</a>
       <a href="#controls" data-i18n="nav.controls">Financial controls</a>
     </nav>
-    <a class="source" href="https://github.com/Amir-dev-stack/fincore">Source &amp; methodology</a>
+    <a class="source" href="https://github.com/Amir-dev-stack/fincore" data-i18n="source.methodology">Source &amp; methodology</a>
   </aside>
   <main id="main" tabindex="-1">
     <header class="context"><span>Meridian Distribution</span><label class="locale-control" for="locale"><span class="sr-only" data-i18n="locale.label">Language</span><select id="locale" aria-label="Language" data-i18n-aria-label="locale.label"><option value="en">English (EN)</option><option value="pl">Polski (PL)</option></select></label><span class="badge" data-i18n="context.synthetic">Synthetic scenario · USD</span></header>
@@ -63,10 +63,10 @@
       </article>
       <article class="panel decision">
         <h2 data-i18n="section.plan">Find a feasible plan</h2>
-        <p>Search the tested policy grid for a plan that protects the reserve within the selected challenge cap. The ranking favors fewer timing changes, then the strongest reserve.</p>
+        <p data-i18n="plan.description">Search the tested policy grid for a plan that protects the reserve within the selected challenge cap. The ranking favors fewer timing changes, then the strongest reserve.</p>
         <button id="find-plan" class="primary" data-i18n="button.findPlan">Find feasible plan</button>
         <p id="plan-result" class="highlight" role="status" aria-live="polite" data-i18n="plan.initial">No plan searched yet.</p>
-        <small>Illustrative constraints use synthetic data and agreed supplier terms. This search does not claim a global optimum.</small>
+        <small data-i18n="plan.disclaimer">Illustrative constraints use synthetic data and agreed supplier terms. This search does not claim a global optimum.</small>
       </article>
     </section>
     <section class="panel advice" aria-labelledby="risk-heading">
@@ -77,7 +77,7 @@
       <h2 id="public-data-heading" data-i18n="section.public">Public-data pulse</h2>
       <p data-i18n="public.description">Versioned World Bank indicators are shown separately from the fictional CFO simulation. Missing observations remain blank.</p>
       <div id="public-data-grid" class="metrics" aria-live="polite"></div>
-      <small>Snapshot period 2025 · retrieved 2026-12-05 · <a href="https://data.worldbank.org/">World Bank source</a></small>
+      <small><span data-i18n="public.snapshot">Snapshot period 2025 · retrieved 2026-12-05 ·</span> <a href="https://data.worldbank.org/" data-i18n="source.worldBank">World Bank source</a></small>
     </section>
     <section class="panel section" id="global-explorer" aria-labelledby="global-explorer-heading">
       <h2 id="global-explorer-heading" data-i18n="section.directory">Worldwide country directory</h2>
@@ -86,7 +86,7 @@
       <input id="country-search" type="search" maxlength="80" autocomplete="off" placeholder="Try Ghana, GHA or United States" data-i18n-placeholder="directory.placeholder">
       <p id="directory-status" role="status" aria-live="polite"></p>
       <ul id="country-results" class="country-results"></ul>
-      <small><span id="directory-source-count"></span> · <a href="https://unstats.un.org/unsd/methodology/m49/overview/">UN M49 source</a></small>
+      <small><span id="directory-source-count"></span> · <a href="https://unstats.un.org/unsd/methodology/m49/overview/" data-i18n="source.unM49">UN M49 source</a></small>
     </section>
     <section class="panel section ask" id="ask-fincore" aria-labelledby="ask-heading">
       <div class="ask-heading">
