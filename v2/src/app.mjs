@@ -1,6 +1,6 @@
 import {catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listIndicators, listPeriods, rankCountries, searchCountries, sourceRegistry} from './catalog.mjs';
 import {getRegionalHistory, getRegionalInfrastructureHistory, getRegionalInfrastructureObservation, getRegionalObservation, getRegionalTourismHistory, getRegionalTourismObservation, listRegions, getRegionalSource} from './regions.mjs';
-import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
+import {loadWorldGeometry, loadWorldPlaces, renderWorldMap, setMapZoom} from './map.mjs';
 import {renderChart, renderProfile, renderReport, renderTable, renderText} from './views.mjs';
 import {downloadText, investorReportPayload, recordsToCsv, reportPayload} from './export.mjs';
 import {normalizeLocale, translate} from './i18n.mjs';
@@ -11,7 +11,7 @@ const savedLocale = typeof localStorage === 'undefined' ? '' : localStorage.getI
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
 let savedStudio = [];
 try { savedStudio = typeof localStorage === 'undefined' ? [] : JSON.parse(localStorage.getItem('fincore-v2-studio') || 'null'); } catch { savedStudio = []; }
-const state = {locale: normalizeLocale(savedLocale || browserLocale), query: '', continent: '', selectedCode: 'POL', selectedIndicator: 'gdpGrowth', period: catalogMetadata.observationPeriod, selectedRegionId: 'POL', view: 'map', comparisonCodes: [], mapZoom: 1, geometry: null, studioWidgets: normalizeStudioState(savedStudio)};
+const state = {locale: normalizeLocale(savedLocale || browserLocale), query: '', continent: '', selectedCode: 'POL', selectedIndicator: 'gdpGrowth', period: catalogMetadata.observationPeriod, selectedRegionId: 'POL', view: 'map', comparisonCodes: [], mapZoom: 1, geometry: null, places: null, studioWidgets: normalizeStudioState(savedStudio)};
 const $ = (id) => document.getElementById(id);
 const t = (key, values = {}) => translate(key, state.locale, values);
 const number = (value) => value === null || value === undefined ? '—' : new Intl.NumberFormat(state.locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value);
@@ -25,6 +25,7 @@ function regionalSource(region) { const source = getRegionalSource(region); retu
 function taxonomyEvidence(evidenceId, countryCode, regionId, period) {
   if (evidenceId === 'directoryClassification') return {value: getCountry(countryCode)?.m49 ?? null};
   if (evidenceId === 'geometry') return {value: state.geometry?.features?.some((feature) => String(feature.properties?.ISO_A3 || feature.properties?.ADM0_A3 || feature.properties?.SU_A3 || '').toUpperCase() === String(countryCode).toUpperCase()) ? true : null};
+  if (evidenceId === 'capital') return {value: state.places?.features?.find((feature) => Number(feature.properties?.adm0cap) === 1 && String(feature.properties?.adm0_a3 || '').toUpperCase() === String(countryCode).toUpperCase())?.properties?.name ?? null};
   if (evidenceId === 'regionalPopulation') return getRegionalObservation(regionId, period);
   if (evidenceId === 'tourismBeds') return getRegionalTourismObservation(regionId, 'bedPlacesPer1000', period);
   if (evidenceId === 'tourismNights') return getRegionalTourismObservation(regionId, 'nightsPer1000', period);
@@ -147,5 +148,5 @@ function wire() {
   for (const button of document.querySelectorAll('[data-locale]')) button.addEventListener('click', () => { state.locale = normalizeLocale(button.dataset.locale); localStorage.setItem('fincore-v2-locale', state.locale); applyLocale(); });
 }
 
-async function init() { applyLocale(); wire(); try { state.geometry = await loadWorldGeometry(); render(); } catch (error) { $('map-status').textContent = error.message; } }
+async function init() { applyLocale(); wire(); try { [state.geometry, state.places] = await Promise.all([loadWorldGeometry(), loadWorldPlaces()]); render(); } catch (error) { $('map-status').textContent = error.message; } }
 init();

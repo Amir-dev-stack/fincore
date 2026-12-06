@@ -5,6 +5,7 @@ const domain = (id, en, pl, status = 'queued', indicatorIds = [], evidenceIds = 
 export const evidenceDefinitions = Object.freeze({
   directoryClassification: Object.freeze({id: 'directoryClassification', labelKey: 'taxonomy.geographyCodes', sourceId: 'unM49'}),
   geometry: Object.freeze({id: 'geometry', labelKey: 'taxonomy.geometry', sourceId: 'naturalEarth'}),
+  capital: Object.freeze({id: 'capital', labelKey: 'taxonomy.capital', sourceId: 'naturalEarth'}),
   regionalPopulation: Object.freeze({id: 'regionalPopulation', labelKey: 'regional.population', sourceId: 'gusBdl'}),
   tourismBeds: Object.freeze({id: 'tourismBeds', labelKey: 'regional.tourismBeds', sourceId: 'gusTourism'}),
   tourismNights: Object.freeze({id: 'tourismNights', labelKey: 'regional.tourismNights', sourceId: 'gusTourism'}),
@@ -13,7 +14,7 @@ export const evidenceDefinitions = Object.freeze({
 });
 
 export const domainDefinitions = Object.freeze([
-  domain('generalGeography', 'General / geography', 'Ogólne / geografia', 'foundation', [], ['directoryClassification', 'geometry']),
+  domain('generalGeography', 'General / geography', 'Ogólne / geografia', 'foundation', [], ['directoryClassification', 'geometry', 'capital']),
   domain('demography', 'Demography', 'Demografia', 'foundation', ['population', 'lifeExpectancy']),
   domain('macro', 'Macro economy', 'Makroekonomia', 'foundation', ['gdpGrowth', 'inflation', 'unemployment', 'gdpPerCapita']),
   domain('labor', 'Labor market', 'Rynek pracy'),

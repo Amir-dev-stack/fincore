@@ -22,7 +22,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 
 | Domain | Required coverage | Initial source candidates | State |
 | --- | --- | --- | --- |
-| 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49 and Natural Earth versioned snapshots | Foundation subset: UN M49/ISO classification and Natural Earth geometry are source-backed for the country spine; capitals, area, borders, languages, currency, time zones and divisions remain queued |
+| 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49 and Natural Earth versioned snapshots | Foundation subset: UN M49/ISO classification, Natural Earth geometry and Natural Earth capital points are source-backed for the country spine; area, borders, languages, currency, time zones and divisions remain queued |
 | 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Foundation slice: population and life-expectancy history are source-backed for the six-period World Bank asset; broader demographic coverage queued |
 | 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation slice: growth, inflation, unemployment and GDP per capita are source-backed for 2020–2025; broader macro coverage queued |
 | 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |

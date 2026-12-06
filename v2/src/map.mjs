@@ -8,6 +8,13 @@ export async function loadWorldGeometry() {
   return response.json();
 }
 
+export async function loadWorldPlaces() {
+  const url = new URL('../data/natural-earth-places-110m.json', import.meta.url);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Capital asset request failed: ${response.status}`);
+  return response.json();
+}
+
 function project([longitude, latitude]) {
   return [((Number(longitude) + 180) / 360) * WORLD.width, ((90 - Number(latitude)) / 180) * WORLD.height];
 }
