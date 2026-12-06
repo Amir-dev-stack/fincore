@@ -52,6 +52,10 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("html")).to_have_attribute("lang", "pl")
         expect(page.locator("#ask-heading")).to_have_text("Zapytaj FINCORE")
         expect(page.locator("[data-i18n='metric.low']")).to_have_text("Najniższa tygodniowa gotówka")
+        expect(page.locator("nav")).to_have_attribute("aria-label", "Obszar roboczy")
+        expect(page.locator(".metrics").first).to_have_attribute("aria-label", "Wskaźniki gotówkowe dla kierownictwa")
+        expect(page.locator("#chart")).to_have_attribute("aria-label", "Porównanie tygodniowych sald końcowych. Dokładne wartości znajdują się w tabeli poniżej.")
+        expect(page.locator("#controls")).to_have_attribute("aria-label", "Kontrole finansowe")
         expect(page.locator("#budget-summary")).to_contain_text("Zysk operacyjny")
         closing_after_locale = page.locator("#close").evaluate(
             "(el) => el.textContent.replace(/[^0-9-]/g, '')"

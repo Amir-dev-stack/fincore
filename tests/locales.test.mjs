@@ -7,4 +7,6 @@ test('locale catalog has stable English and Polish keys with interpolation', () 
   assert.equal(normalizeLocale('de'), 'en');
   assert.equal(translate('directory.source', 'pl', {count: 248, records: 248}), 'Baza ONZ M49: 248 krajów/obszarów · rekordy Banku Światowego: 248');
   assert.equal(translate('directory.source', 'en', {count: 248, records: 248}), 'UN M49 baseline: 248 countries/areas · World Bank pulse records: 248');
+  assert.equal(translate('aria.invoiceTable', 'pl'), 'Tabela przeglądu faktur');
+  assert.equal(translate('aria.chart', 'en'), 'Weekly closing cash comparison. Exact values in the table below.');
 });

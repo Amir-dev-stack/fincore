@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to main content</a>
   <aside class="sidebar">
     <a class="brand" href="#main"><span class="mark" aria-hidden="true">F</span><span>FINCORE<small>Finance workspace</small></span></a>
-    <nav aria-label="Workspace">
+    <nav aria-label="Workspace" data-i18n-aria-label="aria.workspace">
       <a href="#main" data-i18n="nav.overview">Overview</a>
       <a href="#forecast-section" data-i18n="nav.cash">Cash forecast</a>
       <a href="#ask-fincore" data-i18n="nav.ask">Ask FINCORE</a>
@@ -24,12 +24,12 @@
     <a class="source" href="https://github.com/Amir-dev-stack/fincore">Source &amp; methodology</a>
   </aside>
   <main id="main" tabindex="-1">
-    <header class="context"><span>Meridian Distribution</span><label class="locale-control" for="locale"><span class="sr-only">Language</span><select id="locale" aria-label="Language"><option value="en">English (EN)</option><option value="pl">Polski (PL)</option></select></label><span class="badge" data-i18n="context.synthetic">Synthetic scenario · USD</span></header>
+    <header class="context"><span>Meridian Distribution</span><label class="locale-control" for="locale"><span class="sr-only" data-i18n="locale.label">Language</span><select id="locale" aria-label="Language" data-i18n-aria-label="locale.label"><option value="en">English (EN)</option><option value="pl">Polski (PL)</option></select></label><span class="badge" data-i18n="context.synthetic">Synthetic scenario · USD</span></header>
     <section class="hero" aria-labelledby="heading">
       <div><p class="eyebrow" data-i18n="hero.eyebrow">VIRTUAL CFO SIMULATOR</p><h1 id="heading" data-i18n="hero.title">Cash flow command center</h1><p data-i18n="hero.description">Take the CFO seat at a fictional distributor. Protect the cash reserve, explain the outcome, and investigate the controls behind the numbers.</p></div>
       <div class="exports"><button id="csv" data-i18n="button.csv">Download forecast CSV</button><button id="export" class="primary" data-i18n="button.export">Export decision brief</button></div>
     </section>
-    <section class="metrics" aria-label="Executive cash indicators">
+    <section class="metrics" aria-label="Executive cash indicators" data-i18n-aria-label="aria.metrics">
       <article><small data-i18n="metric.low">Lowest weekly cash</small><strong id="low"></strong><span id="lowdiff"></span></article>
       <article><small data-i18n="metric.close">Week 13 closing cash</small><strong id="close"></strong><span id="closediff"></span></article>
       <article><small data-i18n="metric.breaches">Cash reserve breaches</small><strong id="breaches"></strong><span data-i18n="metric.breachHelp">Weeks below $15,000</span></article>
@@ -40,10 +40,10 @@
         <h2 data-i18n="section.forecast">13-week cash forecast</h2>
         <p data-i18n="section.forecastHelp">Weekly closing cash relative to baseline and reserve.</p>
         <div class="legend"><span><i class="base"></i> <span data-i18n="forecast.baseline">Baseline</span></span><span><i class="scenario"></i> <span data-i18n="forecast.scenario">Scenario</span></span><span><i class="threshold"></i> <span data-i18n="forecast.reserve">Reserve</span></span></div>
-        <svg id="chart" role="img" aria-label="Weekly closing cash comparison. Exact values in the table below." viewBox="0 0 620 260"></svg>
+        <svg id="chart" role="img" aria-label="Weekly closing cash comparison. Exact values in the table below." data-i18n-aria-label="aria.chart" viewBox="0 0 620 260"></svg>
         <label class="week-label" for="week"><span data-i18n="forecast.inspect">Inspect week</span> <select id="week"></select></label>
         <p id="week-summary" aria-live="polite"></p>
-        <details><summary data-i18n="forecast.view">View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table"><table><thead><tr><th scope="col" data-i18n="forecast.table.week">Week</th><th scope="col" data-i18n="forecast.table.opening">Opening</th><th scope="col" data-i18n="forecast.table.receipts">Receipts</th><th scope="col" data-i18n="forecast.table.suppliers">Suppliers</th><th scope="col" data-i18n="forecast.table.opex">Opex</th><th scope="col" data-i18n="forecast.table.closing">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
+        <details><summary data-i18n="forecast.view">View weekly cash reconciliation</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly forecast table" data-i18n-aria-label="aria.forecastTable"><table><thead><tr><th scope="col" data-i18n="forecast.table.week">Week</th><th scope="col" data-i18n="forecast.table.opening">Opening</th><th scope="col" data-i18n="forecast.table.receipts">Receipts</th><th scope="col" data-i18n="forecast.table.suppliers">Suppliers</th><th scope="col" data-i18n="forecast.table.opex">Opex</th><th scope="col" data-i18n="forecast.table.closing">Closing</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
       </article>
       <article class="panel decision">
         <h2 data-i18n="section.decision">Decision lab</h2>
@@ -71,7 +71,7 @@
     </section>
     <section class="panel advice" aria-labelledby="risk-heading">
       <h2 id="risk-heading" data-i18n="section.risk">Risk &amp; next action</h2>
-      <p id="recommendation"></p><p id="summary"></p>
+      <p id="recommendation" aria-live="polite" aria-atomic="true"></p><p id="summary" aria-live="polite" aria-atomic="true"></p>
     </section>
     <section class="panel section" id="public-data" aria-labelledby="public-data-heading">
       <h2 id="public-data-heading" data-i18n="section.public">Public-data pulse</h2>
@@ -113,21 +113,21 @@
       <p id="budget-driver"></p>
       <details>
         <summary data-i18n="budget.compare">Compare income statements</summary>
-        <div class="scroll" tabindex="0" role="region" aria-label="Synthetic income statement comparison">
+        <div class="scroll" tabindex="0" role="region" aria-label="Synthetic income statement comparison" data-i18n-aria-label="aria.statementTable">
           <table>
             <thead><tr><th scope="col" data-i18n="budget.table.period">Period</th><th scope="col" data-i18n="budget.table.revenue">Revenue</th><th scope="col" data-i18n="budget.table.cost">Cost of sales</th><th scope="col" data-i18n="budget.table.gross">Gross profit</th><th scope="col" data-i18n="budget.table.opex">Operating expenses</th><th scope="col" data-i18n="budget.table.operating">Operating profit</th><th scope="col" data-i18n="budget.table.grossMargin">Gross margin</th><th scope="col" data-i18n="budget.table.operatingMargin">Operating margin</th></tr></thead>
             <tbody id="income-statement"></tbody>
           </table>
         </div>
       </details>
-      <div class="scroll" tabindex="0" role="region" aria-label="Budget variance table"><table><thead><tr><th scope="col" data-i18n="budget.table.account">Account</th><th scope="col" data-i18n="budget.table.budget">Budget</th><th scope="col" data-i18n="budget.table.actual">Actual</th><th scope="col" data-i18n="budget.table.variance">Profit variance</th></tr></thead><tbody id="budget"></tbody></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Budget variance table" data-i18n-aria-label="aria.budgetTable"><table><thead><tr><th scope="col" data-i18n="budget.table.account">Account</th><th scope="col" data-i18n="budget.table.budget">Budget</th><th scope="col" data-i18n="budget.table.actual">Actual</th><th scope="col" data-i18n="budget.table.variance">Profit variance</th></tr></thead><tbody id="budget"></tbody></table></div>
     </section>
-    <section class="controls section" id="controls" aria-label="Financial controls">
+    <section class="controls section" id="controls" aria-label="Financial controls" data-i18n-aria-label="aria.controls">
       <article class="panel">
         <h2 data-i18n="section.invoice">Invoice anomaly review</h2>
         <p data-i18n="controls.auditHelp">Investigate duplicate references, missing purchase orders and invoices of $15,000 or more. Flags are review leads. Reviewing an invoice leaves the forecast unchanged.</p>
-        <div id="audit-summary" role="status"></div>
-        <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table"><table><thead><tr><th scope="col" data-i18n="controls.supplier">Supplier / reference</th><th scope="col" data-i18n="controls.amount">Amount</th><th scope="col" data-i18n="controls.finding">Finding</th><th scope="col" data-i18n="controls.action">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
+        <div id="audit-summary" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Invoice review table" data-i18n-aria-label="aria.invoiceTable"><table><thead><tr><th scope="col" data-i18n="controls.supplier">Supplier / reference</th><th scope="col" data-i18n="controls.amount">Amount</th><th scope="col" data-i18n="controls.finding">Finding</th><th scope="col" data-i18n="controls.action">Review</th></tr></thead><tbody id="invoices"></tbody></table></div>
       </article>
       <article class="panel">
         <h2 data-i18n="section.reconciliation">Bank reconciliation</h2>
