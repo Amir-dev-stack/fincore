@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: node scripts/security-gate.mjs
       - run: node --test tests/*.test.mjs
       - run: pip install playwright==1.65.3
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
@@ -49,6 +50,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: node scripts/security-gate.mjs
       - run: node --test tests/v2-catalog.test.mjs
       - run: pip install playwright==1.65.3
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
