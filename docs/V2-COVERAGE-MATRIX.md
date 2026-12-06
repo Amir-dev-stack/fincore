@@ -8,12 +8,12 @@ This matrix is the authoritative scope ledger for the owner-approved Global Inte
 | --- | --- | --- | --- | --- | --- |
 | V2-G01 | Worldwide UN M49/ISO country and territory catalog; country/territory distinction | UN M49 snapshot, retrieved 2026-12-05 | `v2/src/catalog.mjs`, searchable catalog and source panel | Node catalog tests; Poland and missing-observation browser path | Foundation |
 | V2-G02 | Canonical indicator dictionary, source registry, units, dates, frequency, status and coverage | World Bank indicator metadata plus UN M49 and Natural Earth CC0 metadata | `v2/src/catalog.mjs` normalized records | Provenance, null-preservation and schema tests | Foundation |
-| V2-G03 | Actual selectable world geometry, map/list/search/continent filters, keyboard and mobile fallback | Natural Earth 110m countries, CC0, versioned asset | `v2/src/map.mjs`, SVG geometry renderer | Geometry join test; keyboard activation and browser smoke | Foundation |
+| V2-G03 | Actual selectable world geometry, map/list/search/continent filters, keyboard and mobile fallback | Natural Earth 110m countries, CC0, versioned asset | `v2/src/map.mjs`, SVG geometry renderer | Geometry join test; keyboard activation and browser smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 | V2-G04 | Poland national → Pomorskie → Gdańsk navigation with honest regional gaps | Poland entity names; GUS/BDL adapter is queued until a checked public regional snapshot is added | `v2/src/regions.mjs`, explicit unavailable state | No-data state test; no local value is invented | Foundation |
-| V2-G05 | Country profile, category tree, indicator search, period and view controls | World Bank 2025 snapshot; source dictionary | `v2/index.html`, `v2/src/app.mjs` | Poland end-to-end browser acceptance | Foundation |
+| V2-G05 | Country profile, category tree, indicator search, period and view controls | World Bank 2025 snapshot; source dictionary | `v2/index.html`, `v2/src/app.mjs` | Poland end-to-end browser acceptance [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 | V2-G06 | Map / chart / table / text switcher and selected-country comparison | Same canonical records; missing values preserved | `v2/src/views.mjs` | View-state and comparison tests | Foundation |
-| V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests | Foundation |
-| V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke | Foundation |
+| V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests; hosted download smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
+| V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 
 ## GIE-01 indicator domains
 
