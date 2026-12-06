@@ -28,6 +28,8 @@ def check(url, browser_name, executable, screenshots):
             print("V2 debug map paths:", page.locator("#world-map path").count())
             raise
         expect(page.locator("#result-count")).to_contain_text("248")
+        expect(page.locator("#taxonomy-tree details")).to_have_count(31)
+        expect(page.locator("#taxonomy-tree")).to_contain_text("Companies")
         expect(page.locator("#world-map path")).to_have_count(177)
         expect(page.locator("#map-status")).to_contain_text("of 248")
         assert page.locator("#world-map path[role='button']").count() > 0

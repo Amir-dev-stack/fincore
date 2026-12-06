@@ -5,6 +5,7 @@ import {renderChart, renderProfile, renderReport, renderTable, renderText} from 
 import {downloadText, investorReportPayload, recordsToCsv, reportPayload} from './export.mjs';
 import {normalizeLocale, translate} from './i18n.mjs';
 import {defaultStudioState, moveStudioWidget, normalizeStudioState, renderStudio, studioPayload, toggleStudioWidget} from './studio.mjs';
+import {domainForIndicator, indicatorsForDomain, listDomains, taxonomyCoverage} from './taxonomy.mjs';
 
 const savedLocale = typeof localStorage === 'undefined' ? '' : localStorage.getItem('fincore-v2-locale');
 const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
@@ -27,7 +28,7 @@ function applyLocale() {
   document.title = t('page.title');
   for (const button of document.querySelectorAll('[data-locale]')) { button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)); }
   setText('brand-kicker', 'brand.kicker'); setText('brand-name', 'brand.name'); setText('brand-sub', 'brand.sub'); setText('hero-eyebrow', 'hero.eyebrow'); setText('hero-title', 'hero.title'); setText('hero-body', 'hero.body'); setText('hero-badge', 'hero.badge');
-  setText('explorer-heading', 'section.explorer'); setText('map-heading', 'section.map'); setText('profile-heading', 'section.profile'); setText('view-heading', 'section.view'); setText('compare-heading', 'section.compare'); setText('studio-heading', 'studio.title'); setText('source-heading', 'source.title'); setText('notice-v2', 'notice.v2'); setText('notice-cfo', 'notice.cfo');
+  setText('explorer-heading', 'section.explorer'); setText('map-heading', 'section.map'); setText('profile-heading', 'section.profile'); setText('view-heading', 'section.view'); setText('compare-heading', 'section.compare'); setText('studio-heading', 'studio.title'); setText('source-heading', 'source.title'); setText('taxonomy-heading', 'taxonomy.title'); setText('taxonomy-intro', 'taxonomy.intro'); setText('notice-v2', 'notice.v2'); setText('notice-cfo', 'notice.cfo');
   for (const link of document.querySelectorAll('[data-nav]')) link.textContent = t(`nav.${link.dataset.nav}`);
   const labels = {search: 'control.search', continent: 'control.continent', country: 'control.country', region: 'control.region', indicator: 'control.indicator', period: 'control.period'}; for (const [id, key] of Object.entries(labels)) { const label = document.querySelector(`label[for="${id}"]`); if (label) label.textContent = t(key); }
   setText('map-hint', 'view.mapHint'); setText('source-body', 'source.body'); setText('footer-source', 'footer.source'); setText('footer-rollback', 'footer.rollback');
@@ -41,12 +42,33 @@ function renderControls() {
   const indicators = $('indicator'); const previous = indicators.value || state.selectedIndicator; indicators.replaceChildren(); for (const definition of listIndicators()) indicators.append(new Option(t(definition.labelKey), definition.id)); indicators.value = previous; state.selectedIndicator = indicators.value;
   const period = $('period'); const previousPeriod = period.value || state.period; period.replaceChildren(); for (const value of [...listPeriods()].reverse()) period.append(new Option(value, value)); period.value = listPeriods().includes(previousPeriod) ? previousPeriod : state.period; state.period = period.value;
   const compare = $('compare-country'); const compareValue = compare.value; compare.replaceChildren(); compare.append(new Option(state.locale === 'pl' ? 'Wybierz kraj…' : 'Choose a country…', '')); for (const country of searchCountries('', '')) compare.append(new Option(`${countryLabel(country)} · ${country.code}`, country.code)); compare.value = compareValue;
-  const region = $('region'); const previousRegion = state.selectedRegionId; region.replaceChildren(); for (const entity of listRegions(state.selectedCode)) region.append(new Option(t(entity.labelKey), entity.id)); region.value = listRegions(state.selectedCode).some((entity) => entity.id === previousRegion) ? previousRegion : state.selectedCode; state.selectedRegionId = region.value;
+  const region = $('region'); const previousRegion = state.selectedRegionId; region.replaceChildren(); for (const entity of listRegions(state.selectedCode)) region.append(new Option(t(entity.labelKey), entity.id)); region.value = listRegions(state.selectedCode).some((entity) => entity.id === previousRegion) ? previousRegion : state.selectedCode; state.selectedRegionId = region.value; renderTaxonomy();
 }
 
 function renderCountryResults() {
   const list = $('country-results'); list.replaceChildren(); const results = searchCountries(state.query, state.continent).slice(0, 60); $('result-count').textContent = `${results.length} / ${catalogMetadata.countryCount}`;
   for (const country of results) { const item = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.className = country.code === state.selectedCode ? 'country-result selected' : 'country-result'; button.textContent = `${countryLabel(country)} · ${country.code}`; button.addEventListener('click', () => { state.selectedCode = country.code; state.selectedRegionId = country.code; renderControls(); render(); }); item.append(button); list.append(item); }
+}
+
+function renderTaxonomy() {
+  const container = $('taxonomy-tree'); if (!container) return;
+  container.replaceChildren();
+  const indicators = listIndicators(); const selected = selectedIndicator();
+  $('taxonomy-count').textContent = `${listDomains().length} ${state.locale === 'pl' ? 'domen' : 'domains'}`;
+  for (const domain of listDomains()) {
+    const details = document.createElement('details'); details.className = `taxonomy-domain ${domain.status}`; details.open = domain.id === domainForIndicator(selected.id)?.id;
+    const summary = document.createElement('summary'); summary.textContent = domain.label[state.locale] ?? domain.label.en;
+    const badge = document.createElement('span'); badge.className = `taxonomy-status ${domain.status}`; badge.textContent = t(`taxonomy.${domain.status}`); summary.append(' ', badge); details.append(summary);
+    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: state.selectedCode, period: state.period, getObservation});
+    const status = document.createElement('p'); status.className = 'taxonomy-coverage'; status.textContent = domain.indicatorIds.length ? t('taxonomy.available', {available: coverage.available, total: coverage.total}) : t(`taxonomy.${domain.status}`); details.append(status);
+    const domainIndicators = indicatorsForDomain(domain.id, indicators);
+    if (domainIndicators.length) {
+      const list = document.createElement('ul'); list.className = 'taxonomy-indicators';
+      for (const indicator of domainIndicators) { const item = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.className = `taxonomy-indicator${indicator.id === selected.id ? ' selected' : ''}`; button.setAttribute('aria-label', t('taxonomy.select', {label: t(indicator.labelKey)})); button.setAttribute('aria-pressed', String(indicator.id === selected.id)); button.textContent = t(indicator.labelKey); button.addEventListener('click', () => { state.selectedIndicator = indicator.id; renderControls(); render(); }); item.append(button); list.append(item); }
+      details.append(list);
+    }
+    container.append(details);
+  }
 }
 
 function renderProfileAndViews() {
