@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
-import {getRegionalObservation, getRegionalSource, getRegionalTourismObservation, listRegions} from '../v2/src/regions.mjs';
+import {getRegionalInfrastructureObservation, getRegionalObservation, getRegionalSource, getRegionalTourismObservation, listRegions} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
 import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
 import {evaluateAllVisualizations, evaluateVisualization, listVisualizationTypes} from '../v2/src/visualizations.mjs';
@@ -36,6 +36,10 @@ test('V2 indicator metadata is source-linked and region gaps are not inferred', 
   assert.equal(getRegionalTourismObservation('PL-PM', 'nightsPer1000').value, 4625.1);
   assert.equal(getRegionalTourismObservation('PL-GD', 'nightsPer1000').value, null);
   assert.equal(sourceRegistry.gusTourism.period, '2024');
+  assert.equal(getRegionalInfrastructureObservation('POL', 'passengerCarsPer1000').value, 612);
+  assert.equal(getRegionalInfrastructureObservation('PL-PM', 'passengerCarsPer1000').value, 584);
+  assert.equal(getRegionalInfrastructureObservation('PL-GD', 'passengerCarsPer1000').value, null);
+  assert.equal(sourceRegistry.gusInfrastructure.period, '2024');
 });
 
 test('V2 map and exports have deterministic, accessible-safe boundaries', async () => {

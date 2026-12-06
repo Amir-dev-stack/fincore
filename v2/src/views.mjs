@@ -67,7 +67,7 @@ export function renderText(container, country, indicator, observation, source, l
   container.append(heading, intro, evidence, definition, sourceLine);
 }
 
-export function renderReport(container, country, indicators, locale, t, {historyFor, regionalHistory = [], tourism = {}, sources = [], regionLabel = ''} = {}) {
+export function renderReport(container, country, indicators, locale, t, {historyFor, regionalHistory = [], tourism = {}, infrastructure = {}, sources = [], regionLabel = ''} = {}) {
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t('report.title'));
   const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${t('report.actual')}`); intro.className = 'muted';
@@ -87,6 +87,13 @@ export function renderReport(container, country, indicators, locale, t, {history
   const tourismLabels = {bedPlacesPer1000: 'regional.tourismBeds', nightsPer1000: 'regional.tourismNights', touristsPer1000: 'regional.tourismTourists'};
   for (const [metric, labelKey] of Object.entries(tourismLabels)) {
     const history = tourism[metric] ?? []; if (!history.some((observation) => observation.value !== null)) continue;
+    const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
+    for (const cell of [t(labelKey), formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
+    body.append(row);
+  }
+  const infrastructureLabels = {passengerCarsPer1000: 'regional.carsPer1000'};
+  for (const [metric, labelKey] of Object.entries(infrastructureLabels)) {
+    const history = infrastructure[metric] ?? []; if (!history.some((observation) => observation.value !== null)) continue;
     const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
     for (const cell of [t(labelKey), formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
