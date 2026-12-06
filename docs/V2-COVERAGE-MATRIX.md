@@ -23,9 +23,9 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | Domain | Required coverage | Initial source candidates | State |
 | --- | --- | --- | --- |
 | 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49 and Natural Earth versioned snapshots | Foundation subset: UN M49/ISO classification, Natural Earth geometry and Natural Earth capital points are source-backed for the country spine; area, borders, languages, currency, time zones and divisions remain queued |
-| 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Foundation slice: population and life-expectancy history are source-backed for the six-period World Bank asset; broader demographic coverage queued |
+| 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Foundation slice: population, annual population growth and life-expectancy history are source-backed for the six-period World Bank asset; broader demographic coverage queued |
 | 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation slice: growth, inflation, unemployment and GDP per capita are source-backed for 2020–2025; broader macro coverage queued |
-| 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |
+| 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | World Bank modeled ILO estimates | Foundation slice: total labor participation and youth unemployment are source-backed for 2020–2025; wages, occupations, shortages, vacancies and labor costs remain queued |
 | 05 Companies | Public-company facts, statements, formation/closures/insolvencies | Official exchanges, filings, registries | Queued |
 | 06 Startups/innovation | Startups, funding, patents, AI, survival and support | Official registries, WIPO, national agencies | Queued |
 | 07 Wealth/social | Income, wealth, poverty, inequality, pensions, purchasing power | World Bank, OECD, national statistics | Queued |
@@ -34,24 +34,24 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | 10 Tax | Corporate/personal/VAT/dividend/payroll/customs/property rates and dates | Tax authorities, OECD | Queued |
 | 11 Accounting | Standards, audit, filing and disclosure obligations | Regulators, professional bodies | Queued |
 | 12 Law/business | Incorporation, permits, labor/investment rules and compliance | Official legal/regulatory portals | Queued |
-| 13 Trade | Products, partners, balance, tariffs and flows | UN Comtrade, WTO, national statistics | Queued |
+| 13 Trade | Products, partners, balance, tariffs and flows | World Bank World Development Indicators | Foundation slice: trade as a share of GDP is source-backed for 2020–2025; product/partner flows, tariffs and balance detail remain queued |
 | 14 Industry | Output, value added, establishments, size, competition, profit and jobs | National accounts, Eurostat, regulators | Queued |
 | 15 Real estate | Prices, rents, mortgages, taxes, trends and yields | National statistics, central banks | Queued |
 | 16 Natural resources | Reserves/resources distinction, production and valuation | Official geological/resource agencies | Queued |
-| 17 Energy | Mix, capacity, generation, consumption, prices and reliability | IEA/open national energy data, regulators | Queued |
-| 18 Technology | Digital adoption, connectivity, R&D, patents and innovation | ITU, WIPO, national agencies | Queued |
-| 19 Education | Institutions, enrollment, attainment, graduates and spending | UNESCO, Eurostat, ministries | Queued |
-| 20 Health | Hospitals, workforce, outcomes, spending and access | WHO, OECD, ministries | Queued |
+| 17 Energy | Mix, capacity, generation, consumption, prices and reliability | World Bank World Development Indicators | Foundation slice: renewable electricity output share is source-backed where published; mix, capacity, prices, imports and reliability remain queued |
+| 18 Technology | Digital adoption, connectivity, R&D, patents and innovation | World Bank World Development Indicators | Foundation slice: individuals using the Internet is source-backed where published; connectivity cost, R&D, patents and innovation remain queued |
+| 19 Education | Institutions, enrollment, attainment, graduates and spending | World Bank World Development Indicators | Foundation slice: government education spending share is source-backed where published; institutions, enrollment, attainment, graduates and skills remain queued |
+| 20 Health | Hospitals, workforce, outcomes, spending and access | World Bank World Development Indicators | Foundation slice: current health expenditure share and under-5 mortality are source-backed where published; hospitals, workforce and access remain queued |
 | 21 Infrastructure | Roads, rail, ports, airports, utilities, internet | Statistics Poland official 2024 transport table | Foundation slice: registered passenger cars per 1,000 residents for Poland and Pomorskie; Gdańsk remains unavailable; broader infrastructure queued |
 | 22 Tourism | Arrivals, receipts, destinations and accommodation | Statistics Poland official Regions of Poland 2024–2025 tables | Foundation slice: 2023–2024 bed places, nights spent and tourists accommodated per 1,000 residents for Poland and Pomorskie; Gdańsk remains unavailable; broader tourism queued |
 | 23 Consumer | Spending, retail, demand, purchasing power and e-commerce | National statistics, Eurostat | Queued |
 | 24 Living | Cost of living, food, transport, housing and quality of life | Official price/statistical sources | Queued |
-| 25 Public finance | Revenue, spending, budgets, deficit, debt and composition | IMF, finance ministries | Queued |
+| 25 Public finance | Revenue, spending, budgets, deficit, debt and composition | World Bank World Development Indicators | Foundation slice: central government debt share is source-backed where published; revenue, spending, budgets, deficits and composition remain queued |
 | 26 Safety/risk | Crime, disasters, credit, currency, banking and governance indicators | Official agencies, World Bank, IMF | Queued |
-| 27 Environment | Climate, water, emissions, pollution, land and hazards | Environmental agencies, EEA, World Bank | Queued |
+| 27 Environment | Climate, water, emissions, pollution, land and hazards | World Bank World Development Indicators | Foundation slice: CO2e emissions per capita and forest-area share are source-backed where published; climate, water, pollution and hazards remain queued |
 | 28 Political/institutional | Institutions, governance, election dates and legal framework | Official government/election sources | Queued |
 | 29 Regional statistics | Country → region → city → lower unit where supported | Statistics Poland BDL variable 745231, retrieved 2026-12-06 | Foundation: Poland population 2020–2025 at national/voivodeship/city is connected to the taxonomy and report; broader indicators queued |
-| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for six indicators is taxonomy-visible and period-aware; life expectancy is source-backed through 2024 for Poland and null in 2025; revisions/longer series queued |
+| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for 18 indicators is taxonomy-visible and period-aware; explicit nulls remain for unpublished country/indicator vintages; revisions/longer series queued |
 | 31 Forecasts | Published projections with vintage, scenario and uncertainty | UN/World Bank/IMF and official forecasts | Queued |
 
 ## Expansion requirements and verification gates
