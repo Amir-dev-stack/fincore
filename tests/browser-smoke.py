@@ -55,6 +55,9 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("nav")).to_have_attribute("aria-label", "Obszar roboczy")
         expect(page.locator(".metrics").first).to_have_attribute("aria-label", "Wskaźniki gotówkowe dla kierownictwa")
         expect(page.locator("#chart")).to_have_attribute("aria-label", "Porównanie tygodniowych sald końcowych. Dokładne wartości znajdują się w tabeli poniżej.")
+        expect(page.locator("#chart .axis-cash")).to_have_text("Gotówka (USD)")
+        expect(page.locator("#chart .axis-week")).to_have_text("Tydzień")
+        expect(page.locator("#chart title")).to_contain_text("Tydzień 1")
         expect(page.locator("#controls")).to_have_attribute("aria-label", "Kontrole finansowe")
         expect(page.locator("#budget-summary")).to_contain_text("Zysk operacyjny")
         with page.expect_download() as download:

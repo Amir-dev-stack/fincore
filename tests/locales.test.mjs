@@ -11,4 +11,6 @@ test('locale catalog has stable English and Polish keys with interpolation', () 
   assert.equal(translate('aria.chart', 'en'), 'Weekly closing cash comparison. Exact values in the table below.');
   assert.equal(translate('export.title', 'pl'), 'Raport decyzji FINCORE');
   assert.match(translate('export.notice', 'pl'), /centach USD/);
+  assert.equal(translate('chart.axis.cash', 'pl'), 'Gotówka (USD)');
+  assert.match(translate('chart.tooltip', 'en', {week: 1, scenario: '$14,000', baseline: '$14,000'}), /Week 1/);
 });

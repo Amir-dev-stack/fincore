@@ -38,12 +38,15 @@ function chart() {
   }
   const index = Number(byId('week').value) - 1;
   const row = latest.rows[index];
-  byId('chart').innerHTML = grid.join('') + horizontal(reserve, '#9d5908', '4 4') +
+  const tooltip = t('chart.tooltip', {week: row.week, scenario: money(row.closing), baseline: money(baseline.rows[index].closing)});
+  byId('chart').innerHTML = `<title>${t('aria.chart')}</title><desc>${t('chart.description', {reserve: money(reserve)})}</desc>` + grid.join('') + horizontal(reserve, '#9d5908', '4 4') +
     `<line x1="${x(index)}" x2="${x(index)}" y1="31" y2="221" stroke="#a9b9bf" stroke-dasharray="3 4"/>
     <polyline points="${points(latest.rows)}" fill="none" stroke="#00694f" stroke-width="3"/>
     <polyline points="${points(baseline.rows)}" fill="none" stroke="#65768a" stroke-width="2" stroke-dasharray="5 5"/>
-    <circle cx="${x(index)}" cy="${y(row.closing)}" r="5" fill="#00694f" stroke="white" stroke-width="2"/>` +
-    latest.rows.map((entry, i) => `<text x="${x(i)}" y="244" fill="#526472" text-anchor="middle" font-size="13">${entry.week}</text>`).join('');
+    <circle cx="${x(index)}" cy="${y(row.closing)}" r="5" fill="#00694f" stroke="white" stroke-width="2" tabindex="0" aria-label="${tooltip}"><title>${tooltip}</title></circle>` +
+    `<text class="axis-label axis-cash" x="14" y="31" fill="#526472" font-size="11" transform="rotate(-90 14 31)">${t('chart.axis.cash')}</text>` +
+    latest.rows.map((entry, i) => `<text x="${x(i)}" y="244" fill="#526472" text-anchor="middle" font-size="13">${entry.week}</text>`).join('') +
+    `<text class="axis-label axis-week" x="326" y="259" fill="#526472" text-anchor="middle" font-size="11">${t('chart.axis.week')}</text>`;
   byId('week-summary').textContent = t('week.summary', {week: row.week, closing: money(row.closing), baseline: money(baseline.rows[index].closing)});
 }
 
