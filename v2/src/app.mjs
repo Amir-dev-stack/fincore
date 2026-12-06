@@ -22,7 +22,9 @@ function selectedIndicator() { return getIndicator(state.selectedIndicator) ?? g
 function selectedRegion() { return listRegions(state.selectedCode).find((region) => region.id === state.selectedRegionId) ?? listRegions(state.selectedCode)[0] ?? {id: state.selectedCode, coverage: 'available', sourceId: 'unM49'}; }
 function countryLabel(country) { return country.names[state.locale] ?? country.name; }
 function regionalSource(region) { const source = getRegionalSource(region); return source ? {...source, url: region?.bdlId ? source.url.replace('{bdlId}', region.bdlId) : source.url} : null; }
-function taxonomyEvidence(evidenceId, regionId, period) {
+function taxonomyEvidence(evidenceId, countryCode, regionId, period) {
+  if (evidenceId === 'directoryClassification') return {value: getCountry(countryCode)?.m49 ?? null};
+  if (evidenceId === 'geometry') return {value: state.geometry?.features?.some((feature) => String(feature.properties?.ISO_A3 || feature.properties?.ADM0_A3 || feature.properties?.SU_A3 || '').toUpperCase() === String(countryCode).toUpperCase()) ? true : null};
   if (evidenceId === 'regionalPopulation') return getRegionalObservation(regionId, period);
   if (evidenceId === 'tourismBeds') return getRegionalTourismObservation(regionId, 'bedPlacesPer1000', period);
   if (evidenceId === 'tourismNights') return getRegionalTourismObservation(regionId, 'nightsPer1000', period);
@@ -68,7 +70,7 @@ function renderTaxonomy() {
     const summary = document.createElement('summary'); summary.textContent = domain.label[state.locale] ?? domain.label.en;
     const badge = document.createElement('span'); badge.className = `taxonomy-status ${domain.status}`; badge.textContent = t(`taxonomy.${domain.status}`); summary.append(' ', badge); details.append(summary);
     const regionId = selectedRegion().id;
-    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: state.selectedCode, period: state.period, getObservation, getEvidence: (evidenceId, _countryCode, period) => taxonomyEvidence(evidenceId, regionId, period)});
+    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: state.selectedCode, period: state.period, getObservation, getEvidence: (evidenceId, countryCode, period) => taxonomyEvidence(evidenceId, countryCode, regionId, period)});
     const status = document.createElement('p'); status.className = 'taxonomy-coverage'; status.textContent = coverage.total ? t(domain.evidenceIds.length ? 'taxonomy.recordsAvailable' : 'taxonomy.available', {available: coverage.available, total: coverage.total}) : t(`taxonomy.${domain.status}`); details.append(status);
     const domainIndicators = indicatorsForDomain(domain.id, indicators);
     if (domainIndicators.length) {
