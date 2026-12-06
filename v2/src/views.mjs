@@ -1,5 +1,6 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function node(document, tag, text = '') { const element = document.createElement(tag); if (text) element.textContent = text; return element; }
+function textNode(document, text) { return document.createTextNode(String(text)); }
 function svgNode(document, tag) { return document.createElementNS(SVG_NS, tag); }
 function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
 
@@ -18,7 +19,7 @@ export function renderProfile(container, {country, indicator, observation, regio
   ];
   for (const [label, value] of cards) { const card = node(container.ownerDocument, 'div'); card.className = 'profile-card'; const small = node(container.ownerDocument, 'span', label); small.className = 'eyebrow'; card.append(small, node(container.ownerDocument, 'strong', value)); grid.append(card); }
   container.append(grid);
-  const value = node(container.ownerDocument, 'p'); value.className = 'profile-value'; value.append(node(container.ownerDocument, t(indicator.labelKey)), node(container.ownerDocument, ` ${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`));
+  const value = node(container.ownerDocument, 'p'); value.className = 'profile-value'; value.append(textNode(container.ownerDocument, t(indicator.labelKey)), textNode(container.ownerDocument, ` ${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`));
   container.append(value);
 }
 
@@ -54,6 +55,6 @@ export function renderText(container, country, indicator, observation, source, l
   const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${observation.period} · ${observation.frequency}`);
   const evidence = node(container.ownerDocument, 'p', observation.value === null ? t('status.noData') : `${t(indicator.labelKey)}: ${formatValue(observation.value, locale)}${indicator.unit}.`);
   const definition = node(container.ownerDocument, 'p', indicator.definition); definition.className = 'muted';
-  const sourceLine = node(container.ownerDocument, 'p'); sourceLine.className = 'source-line'; sourceLine.append(node(container.ownerDocument, source.title + ' · ')); const link = node(container.ownerDocument, 'a', t('source.open')); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(link);
+  const sourceLine = node(container.ownerDocument, 'p'); sourceLine.className = 'source-line'; sourceLine.append(textNode(container.ownerDocument, source.title + ' · ')); const link = node(container.ownerDocument, 'a', t('source.open')); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(link);
   container.append(heading, intro, evidence, definition, sourceLine);
 }
