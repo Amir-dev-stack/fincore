@@ -5,7 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import threading
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 
 def check(url, browser_name, executable, screenshots):
@@ -20,7 +20,13 @@ def check(url, browser_name, executable, screenshots):
         page.on("response", lambda response: errors.append(f"{response.status} {response.url}") if response.status >= 400 else None)
         response = page.goto(url)
         assert response is not None and response.ok
-        page.wait_for_function("document.querySelectorAll('#world-map path').length > 170")
+        try:
+            page.wait_for_function("document.querySelectorAll('#world-map path').length > 170")
+        except PlaywrightTimeoutError:
+            print("V2 debug page errors:", errors)
+            print("V2 debug map status:", page.locator("#map-status").text_content())
+            print("V2 debug map paths:", page.locator("#world-map path").count())
+            raise
         expect(page.locator("#result-count")).to_contain_text("248")
         expect(page.locator("#world-map path")).to_have_count(177)
         expect(page.locator("#map-status")).to_contain_text("of 248")
