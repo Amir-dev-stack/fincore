@@ -30,6 +30,9 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#result-count")).to_contain_text("248")
         expect(page.locator("#world-map path")).to_have_count(177)
         expect(page.locator("#map-status")).to_contain_text("of 248")
+        assert page.locator("#world-map path[role='button']").count() > 0
+        assert page.locator("#world-map path.unjoined[tabindex='0']").count() == 0
+        expect(page.locator("#world-map path[aria-current='true']")).to_have_count(1)
         expect(page.locator("#profile h3")).to_have_text("Poland")
         expect(page.locator("#profile")).to_contain_text("4 / 4")
         page.locator("#search").fill("Poland")
@@ -48,9 +51,13 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#view-chart-panel .history-table tbody tr")).to_have_count(6)
         page.get_by_role("button", name="Table", exact=True).click()
         expect(page.locator("#view-table-panel table")).to_be_visible()
+        expect(page.locator("#view-table-panel table caption")).to_be_visible()
         page.get_by_role("button", name="Text", exact=True).click()
         expect(page.locator("#view-text-panel")).to_contain_text("Unemployment")
         page.locator("#period").select_option("2025")
+        page.locator("#indicator").select_option("gdpPerCapita")
+        assert page.locator("#world-map path[aria-label*='USD / person']").count() > 0
+        page.locator("#indicator").select_option("unemployment")
         page.get_by_role("button", name="Report", exact=True).click()
         expect(page.locator("#view-report-panel table")).to_be_visible()
         expect(page.locator("#view-report-panel")).to_contain_text("Investor evidence brief")
@@ -86,6 +93,7 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#locale-pl").click()
         expect(page.locator("html")).to_have_attribute("lang", "pl")
         expect(page.locator("#hero-title")).to_have_text("Zobacz sygnały kryjące się za krajem.")
+        expect(page.locator("nav [data-nav='explore']")).to_have_text("Eksploruj")
         expect(page.locator("#profile h3")).to_have_text("Polska")
         expect(page.locator("#region option").nth(1)).to_have_text("Województwo pomorskie")
         page.locator("#locale-en").click()
