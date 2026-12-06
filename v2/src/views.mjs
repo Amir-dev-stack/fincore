@@ -1,3 +1,5 @@
+import {evaluateAllVisualizations} from './visualizations.mjs';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function node(document, tag, text = '') { const element = document.createElement(tag); if (text) element.textContent = text; return element; }
 function textNode(document, text) { return document.createTextNode(String(text)); }
@@ -93,5 +95,6 @@ export function renderReport(container, country, indicators, locale, t, {history
   const appendixHeading = node(container.ownerDocument, 'h4', t('report.sourceAppendix')); const appendix = node(container.ownerDocument, 'ul'); appendix.className = 'source-appendix';
   for (const source of sources.filter(Boolean)) { const item = node(container.ownerDocument, 'li'); const link = node(container.ownerDocument, 'a', source.title); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; item.append(link, textNode(container.ownerDocument, ` · ${source.provider} · ${source.period ?? source.retrievedAt ?? ''}`)); appendix.append(item); }
   const note = node(container.ownerDocument, 'p', `${t('report.coverageNote')}: ${t('status.noData')}`); note.className = 'muted';
-  container.append(heading, intro, table, appendixHeading, appendix, note);
+  const capabilities = evaluateAllVisualizations({time: true, quantitative: true, category: true, series: indicators.length > 1, singleQuantitative: true}); const supported = capabilities.filter((entry) => entry.supported); const capabilityDetails = node(container.ownerDocument, 'details'); capabilityDetails.className = 'capability-registry'; const summary = node(container.ownerDocument, 'summary', `${t('report.capabilities')} · ${supported.length}/${capabilities.length}`); capabilityDetails.append(summary); const capabilityNote = node(container.ownerDocument, 'p', t('report.capabilityNote')); capabilityDetails.append(capabilityNote); const unsupported = node(container.ownerDocument, 'ul'); for (const entry of capabilities.filter((candidate) => !candidate.supported)) { const item = node(container.ownerDocument, 'li'); item.append(node(container.ownerDocument, 'strong', entry.id), textNode(container.ownerDocument, ` — ${entry.reason}`)); unsupported.append(item); } capabilityDetails.append(unsupported);
+  container.append(heading, intro, table, appendixHeading, appendix, note, capabilityDetails);
 }

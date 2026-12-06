@@ -5,6 +5,7 @@ import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndic
 import {getRegionalObservation, getRegionalSource, getRegionalTourismObservation, listRegions} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
 import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
+import {evaluateAllVisualizations, evaluateVisualization, listVisualizationTypes} from '../v2/src/visualizations.mjs';
 
 test('V2 catalog preserves the complete country spine and explicit missingness', () => {
   assert.equal(catalogMetadata.countryCount, 248);
@@ -51,4 +52,17 @@ test('V2 map and exports have deterministic, accessible-safe boundaries', async 
   const report = investorReportPayload({country: getCountry('POL'), indicators: [getIndicator('gdpGrowth')], periods: ['2020', '2025'], rows: [{indicator: 'gdpGrowth', observations: []}], sources: [sourceRegistry.worldBank], locale: 'en'});
   assert.equal(report.schema, 'fincore-v2-investor-report-v1');
   assert.equal(report.geography.iso3, 'POL');
+});
+
+test('V2 visualization registry explains valid and invalid data shapes', () => {
+  assert.equal(listVisualizationTypes().length, 38);
+  assert.ok(evaluateVisualization('line', {time: true, quantitative: true}).supported);
+  const pyramid = evaluateVisualization('population-pyramid', {age: true, quantitative: true});
+  assert.equal(pyramid.supported, false);
+  assert.deepEqual(pyramid.missing, ['sex']);
+  assert.match(pyramid.reason, /sex/);
+  const shape = evaluateAllVisualizations({time: true, quantitative: true, category: true});
+  assert.ok(shape.find((entry) => entry.id === 'table')?.supported);
+  assert.ok(shape.find((entry) => entry.id === 'line')?.supported);
+  assert.equal(shape.filter((entry) => entry.supported).length, 14);
 });
