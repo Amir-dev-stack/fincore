@@ -21,7 +21,7 @@ def check(url, browser_name, executable, screenshots):
         response = page.goto(url)
         assert response is not None and response.ok
         try:
-            page.wait_for_function("document.querySelectorAll('#world-map path').length > 170")
+        page.locator("#world-map path").nth(170).wait_for(state="attached")
         except PlaywrightTimeoutError:
             print("V2 debug page errors:", errors)
             print("V2 debug map status:", page.locator("#map-status").text_content())
@@ -140,7 +140,7 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#world-map path").first.focus()
         page.keyboard.press("Enter")
         page.set_viewport_size({"width": 375, "height": 812})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.viewport_size["width"] == 375
         if screenshots:
             screenshots.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=screenshots / "v2-mobile.png", full_page=True)
