@@ -19,6 +19,8 @@ test('V2 catalog preserves the complete country spine and explicit missingness',
   assert.ok(poland.observations.gdpPerCapita.value > 0);
   assert.equal(getCountry('ALA').observations.gdpGrowth.value, null);
   assert.equal(getIndicator('gdpPerCapita').worldBankCode, 'NY.GDP.PCAP.CD');
+  assert.equal(getIndicator('population').worldBankCode, 'SP.POP.TOTL');
+  assert.ok(getObservation('POL', 'population', '2025').value > 0);
   assert.equal(searchCountries('616')[0].code, 'POL');
   assert.deepEqual(listPeriods(), ['2020', '2021', '2022', '2023', '2024', '2025']);
   assert.equal(getHistory('POL', 'gdpGrowth').length, 6);

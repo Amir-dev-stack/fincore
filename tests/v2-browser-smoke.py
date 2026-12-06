@@ -57,6 +57,8 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#period").select_option("2025")
         page.locator("#indicator").select_option("gdpPerCapita")
         assert page.locator("#world-map path[aria-label*='USD / person']").count() > 0
+        page.locator("#indicator").select_option("population")
+        assert page.locator("#world-map path[aria-label*='persons']").count() > 0
         page.locator("#indicator").select_option("unemployment")
         page.get_by_role("button", name="Report", exact=True).click()
         expect(page.locator("#view-report-panel table")).to_be_visible()
