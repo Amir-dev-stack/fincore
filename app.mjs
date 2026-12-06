@@ -272,7 +272,13 @@ function exportBrief() {
   const challenge = challenges[byId('challenge').value];
   const selected = selectedAdjustments();
   const report = {
-    notice: 'Synthetic educational simulation. Monetary amounts are USD cents.',
+    notice: t('export.notice'),
+    display: {
+      title: t('export.title'),
+      locale: currentLocale,
+      recommendation: byId('recommendation').textContent,
+      assumptions: t('export.assumptions')
+    },
     policy: inputs,
     challenge: {...challenge, met: challengeMet(latest, inputs, challenge)},
     baseline,
@@ -283,7 +289,7 @@ function exportBrief() {
     invoiceReview: audit(),
     reviewedInvoiceIds: [...reviewed],
     recommendation: byId('recommendation').textContent,
-    assumptions: 'Collections shift one week earlier. Supplier payments shift one week later under agreed terms. Spending cuts exclude operational impacts. Invoice flags require investigation.',
+    assumptions: t('export.assumptions'),
     decisionSearch: latestPlan,
     askFincore: latestAsk
   };

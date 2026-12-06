@@ -9,4 +9,6 @@ test('locale catalog has stable English and Polish keys with interpolation', () 
   assert.equal(translate('directory.source', 'en', {count: 248, records: 248}), 'UN M49 baseline: 248 countries/areas · World Bank pulse records: 248');
   assert.equal(translate('aria.invoiceTable', 'pl'), 'Tabela przeglądu faktur');
   assert.equal(translate('aria.chart', 'en'), 'Weekly closing cash comparison. Exact values in the table below.');
+  assert.equal(translate('export.title', 'pl'), 'Raport decyzji FINCORE');
+  assert.match(translate('export.notice', 'pl'), /centach USD/);
 });

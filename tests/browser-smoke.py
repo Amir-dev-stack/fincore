@@ -57,6 +57,12 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#chart")).to_have_attribute("aria-label", "Porównanie tygodniowych sald końcowych. Dokładne wartości znajdują się w tabeli poniżej.")
         expect(page.locator("#controls")).to_have_attribute("aria-label", "Kontrole finansowe")
         expect(page.locator("#budget-summary")).to_contain_text("Zysk operacyjny")
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Eksportuj raport decyzji").click()
+        polish_report = json.loads(Path(download.value.path()).read_text())
+        assert polish_report["display"]["locale"] == "pl"
+        assert polish_report["display"]["title"] == "Raport decyzji FINCORE"
+        assert "centach USD" in polish_report["notice"]
         closing_after_locale = page.locator("#close").evaluate(
             "(el) => el.textContent.replace(/[^0-9-]/g, '')"
         )
