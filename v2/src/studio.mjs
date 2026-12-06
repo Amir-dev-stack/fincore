@@ -6,6 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
+const rendererIds = Object.freeze(['bar', 'line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -37,11 +38,36 @@ export function toggleStudioWidget(widgets, visualizationId) {
 export function studioPayload({country, regionId = 'POL', locale = 'en', widgets = []}) {
   return {schema: 'fincore-v2-studio-layout-v1', generatedAt: new Date().toISOString(), locale, geography: {iso3: country?.code ?? null, regionId}, widgets: normalizeStudioState(widgets).map((widget, order) => ({...widget, order}))};
 }
+export function rendererStatus(visualizationId) { return rendererIds.includes(String(visualizationId)) ? 'ready' : 'staged'; }
 
 function labelFor(id) { return id.replaceAll('-', ' ').replace(/\b\w/g, (character) => character.toUpperCase()); }
 function node(document, tag, text = '') { const element = document.createElement(tag); if (text) element.textContent = text; return element; }
+function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
+function svgNode(document, tag) { return document.createElementNS('http://www.w3.org/2000/svg', tag); }
 
-export function renderStudio(container, {widgets = [], shape = {}, t, onAdd, onMove, onRemove, onReset, onExport} = {}) {
+function renderPreview(document, widget, preview, t) {
+  const box = node(document, 'div'); box.className = 'studio-preview';
+  if (rendererStatus(widget.visualizationId) === 'staged') { box.append(node(document, 'small', `${t('studio.rendererStaged')} · ${labelFor(widget.visualizationId)}`)); return box; }
+  box.append(node(document, 'small', t('studio.rendererReady')));
+  if (widget.visualizationId === 'report') {
+    const list = node(document, 'ul'); list.className = 'studio-preview-list';
+    for (const row of (preview.reportRows ?? []).slice(0, 3)) { const item = node(document, 'li'); item.append(node(document, 'strong', row.label), document.createTextNode(` · ${formatValue(row.value, preview.locale)}`)); list.append(item); }
+    box.append(list); return box;
+  }
+  if (widget.visualizationId === 'table') {
+    const table = node(document, 'table'); table.className = 'studio-preview-table'; const head = node(document, 'thead'); const headRow = node(document, 'tr'); for (const label of [t('profile.country'), t(preview.indicator?.labelKey ?? 'profile.source')]) headRow.append(node(document, 'th', label)); head.append(headRow); table.append(head);
+    const body = node(document, 'tbody'); for (const entry of preview.comparison ?? []) { const row = node(document, 'tr'); row.append(node(document, 'td', entry.label), node(document, 'td', formatValue(entry.value, preview.locale))); body.append(row); } table.append(body); box.append(table); return box;
+  }
+  if (widget.visualizationId === 'bar') {
+    const bars = node(document, 'div'); bars.className = 'studio-bars'; const values = (preview.comparison ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number'); const max = Math.max(1, ...values);
+    for (const entry of preview.comparison ?? []) { const row = node(document, 'div'); row.className = 'studio-bar-row'; const label = node(document, 'span', entry.code); const track = node(document, 'span'); track.className = 'studio-bar-track'; const fill = node(document, 'span'); fill.className = 'studio-bar-fill'; fill.style.width = `${typeof entry.value === 'number' ? Math.max(3, entry.value / max * 100) : 0}%`; track.append(fill); row.append(label, track, node(document, 'small', formatValue(entry.value, preview.locale))); bars.append(row); } box.append(bars); return box;
+  }
+  const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
+  if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
+  const min = Math.min(...observations); const max = Math.max(...observations); const range = max - min || 1; const points = (preview.history ?? []).map((entry, index) => typeof entry.value === 'number' ? `${20 + index * (380 / Math.max((preview.history.length - 1), 1))},${110 - ((entry.value - min) / range) * 90}` : '').filter(Boolean).join(' '); const line = svgNode(document, 'polyline'); line.setAttribute('points', points); line.setAttribute('class', 'studio-line'); svg.append(line); box.append(svg); return box;
+}
+
+export function renderStudio(container, {widgets = [], shape = {}, preview = {}, t, onAdd, onMove, onRemove, onReset, onExport} = {}) {
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t('studio.title')); const intro = node(container.ownerDocument, 'p', t('studio.intro')); intro.className = 'muted';
   const controls = node(container.ownerDocument, 'div'); controls.className = 'studio-controls';
@@ -59,7 +85,7 @@ export function renderStudio(container, {widgets = [], shape = {}, t, onAdd, onM
     const actions = node(container.ownerDocument, 'div'); actions.className = 'studio-item-actions';
     const up = node(container.ownerDocument, 'button', '↑'); up.type = 'button'; up.setAttribute('aria-label', `${t('studio.moveUp')} ${labelFor(widget.visualizationId)}`); up.disabled = index === 0; up.addEventListener('click', () => onMove?.(widget.visualizationId, -1));
     const down = node(container.ownerDocument, 'button', '↓'); down.type = 'button'; down.setAttribute('aria-label', `${t('studio.moveDown')} ${labelFor(widget.visualizationId)}`); down.disabled = index === widgets.length - 1; down.addEventListener('click', () => onMove?.(widget.visualizationId, 1));
-    const remove = node(container.ownerDocument, 'button', t('studio.remove')); remove.type = 'button'; remove.addEventListener('click', () => onRemove?.(widget.visualizationId)); actions.append(up, down, remove); item.append(title, hint, actions); list.append(item);
+    const remove = node(container.ownerDocument, 'button', t('studio.remove')); remove.type = 'button'; remove.addEventListener('click', () => onRemove?.(widget.visualizationId)); actions.append(up, down, remove); item.append(title, hint, actions, renderPreview(container.ownerDocument, widget, preview, t)); list.append(item);
   }
   container.append(heading, intro, controls, summary, list);
 }

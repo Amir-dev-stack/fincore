@@ -6,7 +6,7 @@ import {getRegionalInfrastructureObservation, getRegionalObservation, getRegiona
 import {mapViewBox} from '../v2/src/map.mjs';
 import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
 import {evaluateAllVisualizations, evaluateVisualization, listVisualizationTypes} from '../v2/src/visualizations.mjs';
-import {defaultStudioState, moveStudioWidget, normalizeStudioState, studioPayload, toggleStudioWidget} from '../v2/src/studio.mjs';
+import {defaultStudioState, moveStudioWidget, normalizeStudioState, rendererStatus, studioPayload, toggleStudioWidget} from '../v2/src/studio.mjs';
 
 test('V2 catalog preserves the complete country spine and explicit missingness', () => {
   assert.equal(catalogMetadata.countryCount, 248);
@@ -83,4 +83,6 @@ test('V2 studio state is bounded, reorderable and exportable', () => {
   assert.equal(payload.schema, 'fincore-v2-studio-layout-v1');
   assert.equal(payload.geography.regionId, 'PL-PM');
   assert.equal(payload.widgets[0].order, 0);
+  assert.equal(rendererStatus('line'), 'ready');
+  assert.equal(rendererStatus('scatter'), 'staged');
 });
