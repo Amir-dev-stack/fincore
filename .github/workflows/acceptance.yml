@@ -1,7 +1,7 @@
 name: FINCORE acceptance
 on:
   push:
-    branches: [main]
+    branches: [main, rebuild/fincore-v2]
   pull_request:
   workflow_dispatch:
 
@@ -32,3 +32,28 @@ jobs:
         with:
           name: fincore-screenshots
           path: acceptance-screenshots
+
+  v2-acceptance:
+    name: v2 foundation (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/v2-catalog.test.mjs
+      - run: pip install playwright==1.65.3
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/v2-browser-smoke.py --browser ${{ matrix.browser }} --screenshots v2-acceptance-screenshots/${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fincore-v2-screenshots
+          path: v2-acceptance-screenshots

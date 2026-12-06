@@ -1,0 +1,59 @@
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function node(document, tag, text = '') { const element = document.createElement(tag); if (text) element.textContent = text; return element; }
+function svgNode(document, tag) { return document.createElementNS(SVG_NS, tag); }
+function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
+
+export function renderProfile(container, {country, indicator, observation, region, locale, t}) {
+  container.replaceChildren();
+  const title = node(container.ownerDocument, 'h3', country.names[locale] ?? country.name);
+  const meta = node(container.ownerDocument, 'p', `${country.code} · M49 ${country.m49} · ${country.continent}`);
+  meta.className = 'muted';
+  container.append(title, meta);
+  const grid = node(container.ownerDocument, 'div'); grid.className = 'profile-grid';
+  const cards = [
+    [t('profile.country'), country.type === 'territory' ? (locale === 'pl' ? 'Terytorium / obszar' : 'Territory / area') : (locale === 'pl' ? 'Kraj / obszar' : 'Country / area')],
+    [t('profile.coverage'), `${country.coverage} / 3`],
+    [t('profile.regionState'), region?.coverage === 'unavailable' ? t('profile.regionUnavailable') : t('profile.national')],
+    [t('profile.source'), observation.value === null ? '—' : t(indicator.labelKey)]
+  ];
+  for (const [label, value] of cards) { const card = node(container.ownerDocument, 'div'); card.className = 'profile-card'; const small = node(container.ownerDocument, 'span', label); small.className = 'eyebrow'; card.append(small, node(container.ownerDocument, 'strong', value)); grid.append(card); }
+  container.append(grid);
+  const value = node(container.ownerDocument, 'p'); value.className = 'profile-value'; value.append(node(container.ownerDocument, t(indicator.labelKey)), node(container.ownerDocument, ` ${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`));
+  container.append(value);
+}
+
+export function renderChart(container, countries, indicator, locale, t) {
+  container.replaceChildren();
+  const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
+  const hint = node(container.ownerDocument, 'p', t('view.chartHint')); hint.className = 'muted';
+  const svg = svgNode(container.ownerDocument, 'svg'); svg.setAttribute('viewBox', '0 0 720 300'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', t(indicator.labelKey));
+  const values = countries.map((country) => ({country, value: country.observations[indicator.id]?.value}));
+  const available = values.filter((entry) => entry.value !== null && entry.value !== undefined);
+  const min = Math.min(0, ...available.map((entry) => entry.value)); const max = Math.max(1, ...available.map((entry) => entry.value)); const range = max - min || 1;
+  const axis = svgNode(container.ownerDocument, 'line'); axis.setAttribute('x1', '40'); axis.setAttribute('y1', '250'); axis.setAttribute('x2', '700'); axis.setAttribute('y2', '250'); axis.setAttribute('class', 'chart-axis'); svg.append(axis);
+  values.forEach((entry, index) => { const x = 70 + index * Math.max(48, 600 / Math.max(values.length, 1)); const value = entry.value; const bar = svgNode(container.ownerDocument, 'rect'); const height = value === null || value === undefined ? 0 : Math.max(2, ((value - min) / range) * 180); bar.setAttribute('x', String(x)); bar.setAttribute('y', String(245 - height)); bar.setAttribute('width', '30'); bar.setAttribute('height', String(height)); bar.setAttribute('class', value === null || value === undefined ? 'bar missing' : 'bar'); bar.setAttribute('tabindex', '0'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${entry.country.names[locale] ?? entry.country.name}: ${formatValue(value, locale)}${value === null || value === undefined ? '' : indicator.unit}`); const title = svgNode(container.ownerDocument, 'title'); title.textContent = bar.getAttribute('aria-label'); bar.append(title); svg.append(bar); const label = svgNode(container.ownerDocument, 'text'); label.setAttribute('x', String(x + 15)); label.setAttribute('y', '272'); label.setAttribute('text-anchor', 'middle'); label.setAttribute('class', 'chart-label'); label.textContent = entry.country.code; svg.append(label); });
+  container.append(heading, hint, svg);
+}
+
+export function renderTable(container, countries, indicator, locale, t) {
+  container.replaceChildren();
+  const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
+  const hint = node(container.ownerDocument, 'p', t('view.tableHint')); hint.className = 'muted';
+  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table';
+  const thead = node(container.ownerDocument, 'thead'); const header = node(container.ownerDocument, 'tr');
+  for (const label of [t('profile.country'), 'ISO3', 'M49', t(indicator.labelKey), t('control.period'), t('profile.source')]) header.append(node(container.ownerDocument, 'th', label));
+  thead.append(header); table.append(thead);
+  const body = node(container.ownerDocument, 'tbody');
+  for (const country of countries) { const observation = country.observations[indicator.id]; const row = node(container.ownerDocument, 'tr'); const cells = [country.names[locale] ?? country.name, country.code, country.m49, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, observation.period, observation.value === null ? t('status.noData') : 'World Bank']; for (const cell of cells) row.append(node(container.ownerDocument, 'td', cell)); body.append(row); }
+  table.append(body); container.append(heading, hint, table);
+}
+
+export function renderText(container, country, indicator, observation, source, locale, t) {
+  container.replaceChildren();
+  const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
+  const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${observation.period} · ${observation.frequency}`);
+  const evidence = node(container.ownerDocument, 'p', observation.value === null ? t('status.noData') : `${t(indicator.labelKey)}: ${formatValue(observation.value, locale)}${indicator.unit}.`);
+  const definition = node(container.ownerDocument, 'p', indicator.definition); definition.className = 'muted';
+  const sourceLine = node(container.ownerDocument, 'p'); sourceLine.className = 'source-line'; sourceLine.append(node(container.ownerDocument, source.title + ' · ')); const link = node(container.ownerDocument, 'a', t('source.open')); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(link);
+  container.append(heading, intro, evidence, definition, sourceLine);
+}

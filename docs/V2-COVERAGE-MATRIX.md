@@ -1,0 +1,69 @@
+# FINCORE V2 Global Intelligence Engine coverage matrix
+
+This matrix is the authoritative scope ledger for the owner-approved Global Intelligence Engine epic in GitHub issue #6. A row is not complete because a screen exists: it needs a source, a tested implementation, and a public evidence receipt. `Foundation` means the current bounded slice is implemented; `Queued` means the requirement remains active work; `Blocked` means an external permission or source decision is required.
+
+## Shared foundation and country journey
+
+| Ticket | Requirement surface | Source / provenance | Implementation target | Verification | State |
+| --- | --- | --- | --- | --- | --- |
+| V2-G01 | Worldwide UN M49/ISO country and territory catalog; country/territory distinction | UN M49 snapshot, retrieved 2026-12-05 | `v2/src/catalog.mjs`, searchable catalog and source panel | Node catalog tests; Poland and missing-observation browser path | Foundation |
+| V2-G02 | Canonical indicator dictionary, source registry, units, dates, frequency, status and coverage | World Bank indicator metadata plus UN M49 and Natural Earth CC0 metadata | `v2/src/catalog.mjs` normalized records | Provenance, null-preservation and schema tests | Foundation |
+| V2-G03 | Actual selectable world geometry, map/list/search/continent filters, keyboard and mobile fallback | Natural Earth 110m countries, CC0, versioned asset | `v2/src/map.mjs`, SVG geometry renderer | Geometry join test; keyboard activation and browser smoke | Foundation |
+| V2-G04 | Poland national → Pomorskie → Gdańsk navigation with honest regional gaps | Poland entity names; GUS/BDL adapter is queued until a checked public regional snapshot is added | `v2/src/regions.mjs`, explicit unavailable state | No-data state test; no local value is invented | Foundation |
+| V2-G05 | Country profile, category tree, indicator search, period and view controls | World Bank 2025 snapshot; source dictionary | `v2/index.html`, `v2/src/app.mjs` | Poland end-to-end browser acceptance | Foundation |
+| V2-G06 | Map / chart / table / text switcher and selected-country comparison | Same canonical records; missing values preserved | `v2/src/views.mjs` | View-state and comparison tests | Foundation |
+| V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests | Foundation |
+| V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke | Foundation |
+
+## GIE-01 indicator domains
+
+The domain rows below are the required expandable taxonomy. A domain is only promoted from `Queued` after an actual licensed source adapter and representative observation tests exist.
+
+| Domain | Required coverage | Initial source candidates | State |
+| --- | --- | --- | --- |
+| 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49, Natural Earth, national statistical offices | Queued |
+| 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Queued |
+| 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation: three World Bank indicators only |
+| 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |
+| 05 Companies | Public-company facts, statements, formation/closures/insolvencies | Official exchanges, filings, registries | Queued |
+| 06 Startups/innovation | Startups, funding, patents, AI, survival and support | Official registries, WIPO, national agencies | Queued |
+| 07 Wealth/social | Income, wealth, poverty, inequality, pensions, purchasing power | World Bank, OECD, national statistics | Queued |
+| 08 Banking | Institutions, assets, deposits, loans, rates, NPLs and stability | Central banks, IMF FSI | Queued |
+| 09 Financial markets | Exchanges, indices, bonds, yields, market cap and liquidity | Official exchanges, central banks | Queued |
+| 10 Tax | Corporate/personal/VAT/dividend/payroll/customs/property rates and dates | Tax authorities, OECD | Queued |
+| 11 Accounting | Standards, audit, filing and disclosure obligations | Regulators, professional bodies | Queued |
+| 12 Law/business | Incorporation, permits, labor/investment rules and compliance | Official legal/regulatory portals | Queued |
+| 13 Trade | Products, partners, balance, tariffs and flows | UN Comtrade, WTO, national statistics | Queued |
+| 14 Industry | Output, value added, establishments, size, competition, profit and jobs | National accounts, Eurostat, regulators | Queued |
+| 15 Real estate | Prices, rents, mortgages, taxes, trends and yields | National statistics, central banks | Queued |
+| 16 Natural resources | Reserves/resources distinction, production and valuation | Official geological/resource agencies | Queued |
+| 17 Energy | Mix, capacity, generation, consumption, prices and reliability | IEA/open national energy data, regulators | Queued |
+| 18 Technology | Digital adoption, connectivity, R&D, patents and innovation | ITU, WIPO, national agencies | Queued |
+| 19 Education | Institutions, enrollment, attainment, graduates and spending | UNESCO, Eurostat, ministries | Queued |
+| 20 Health | Hospitals, workforce, outcomes, spending and access | WHO, OECD, ministries | Queued |
+| 21 Infrastructure | Roads, rail, ports, airports, utilities, internet | Official infrastructure agencies, GISCO | Queued |
+| 22 Tourism | Arrivals, receipts, destinations and accommodation | UN Tourism, Eurostat, national tourism offices | Queued |
+| 23 Consumer | Spending, retail, demand, purchasing power and e-commerce | National statistics, Eurostat | Queued |
+| 24 Living | Cost of living, food, transport, housing and quality of life | Official price/statistical sources | Queued |
+| 25 Public finance | Revenue, spending, budgets, deficit, debt and composition | IMF, finance ministries | Queued |
+| 26 Safety/risk | Crime, disasters, credit, currency, banking and governance indicators | Official agencies, World Bank, IMF | Queued |
+| 27 Environment | Climate, water, emissions, pollution, land and hazards | Environmental agencies, EEA, World Bank | Queued |
+| 28 Political/institutional | Institutions, governance, election dates and legal framework | Official government/election sources | Queued |
+| 29 Regional statistics | Country → region → city → lower unit where supported | GUS/BDL, Eurostat GISCO, national sources | Foundation: navigation/no-data state |
+| 30 Historical data | Long series, revisions and methodology changes | Source vintages and release metadata | Queued |
+| 31 Forecasts | Published projections with vintage, scenario and uncertainty | UN/World Bank/IMF and official forecasts | Queued |
+
+## Expansion requirements and verification gates
+
+| Scope | Required modules | State / next evidence |
+| --- | --- | --- |
+| GIE-01.T | Tourism investor intelligence, regional revenue or explicit unavailable, visitor/overnight proxy separation | Queued; add tourism source snapshot and Poland acceptance |
+| GIE-05–10 | Sector intelligence, money flows, cross-sector research, hotspots, company directory and unified research architecture | Queued; source adapters and canonical entity schemas required |
+| GIE-11–15 | Lawful aggregate dark-economy, hidden-risk, environmental/geopolitical layers and integrity status | Queued; primary-source and privacy review required |
+| GIE-16–19 | Separate traveler guide, arrival/transport/money/scam/attraction/itinerary workflows | Queued; official travel sources and freshness policy required |
+| GIE-20–29 | Living, work, study, shopping, projects, benefits, culture, comparison, updates and purpose-first navigation | Queued; source registry and time-sensitive acceptance required |
+| GIE-30–34 | 38 named visualization types, interaction/export engine, reports and dashboard studio | Queued; capability registry must reject invalid chart/data combinations |
+
+## Release truth
+
+V1 is preserved on `archive/fincore-v1-2026-12-06`. V2 is developed on `rebuild/fincore-v2` and is not production-ready until the relevant rows have source-backed tests, browser evidence, security review and a verified deployment. The public Pages configuration still serves V1 from `main` as of 2026-12-06; this is recorded as an owner/platform blocker in issue #2. No V2 data is presented as complete, live, universal or investment advice.

@@ -1,5 +1,13 @@
 # FINCORE handover
 
+## V2 rebuild checkpoint — 2026-12-06
+
+The owner-authorized clean rebuild is isolated on branch `rebuild/fincore-v2`, based on the preserved V1 archive commit `f8cfb5d`. V1 remains recoverable on `archive/fincore-v1-2026-12-06`; no `main` or WIN changes were made. The first V2 foundation slice is being built under `v2/` rather than cosmetically modifying the V1 layout: a normalized UN M49 + World Bank catalog, source registry, CC0 Natural Earth world geometry, accessible SVG map, country/profile/indicator controls, Poland → Pomorskie → Gdańsk navigation with explicit regional unavailability, peer comparison, view switching and CSV/JSON evidence exports. Coverage and bounded queue are tracked in [docs/V2-COVERAGE-MATRIX.md](docs/V2-COVERAGE-MATRIX.md) and [docs/V2-BACKLOG.md](docs/V2-BACKLOG.md).
+
+Current local evidence: 22 Node tests pass, all V2 modules parse, the map asset has 177 country features joined against the 248-entry catalog, formula-injection protection is tested, and the V2 workflow adds Chromium/Firefox/WebKit smoke on this branch. Local Python/Playwright is unavailable on the Windows checkout, so browser execution is pending hosted acceptance. Production deployment is intentionally gated. Independent GitHub Pages verification still reports `built` from `main` and serves V1; this owner/platform blocker is recorded in issue #2 and must not be represented as an unpublish success.
+
+Next bounded tasks: run hosted V2 browser acceptance, add the GUS/BDL regional adapter only after source/licence review, then add time-series/comparison/report layers. Do not publish V2 until V2-P0-06 security and source gates pass.
+
 ## Session start
 Read AGENTS.md, this handover, FINCORE_PROJECT_MEMORY.md, docs/STATUS.md, docs/DEVELOPMENT-NOTES.md, SECURITY.md and issues #2–#5. Check git status, current branch and head, open assignments and actual tool access. Preserve existing work; avoid duplicate claims.
 

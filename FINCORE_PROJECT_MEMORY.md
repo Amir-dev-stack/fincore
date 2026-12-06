@@ -29,3 +29,11 @@ Owner approves distinguishing FINCORE from general-purpose chat through curated 
 
 ## D10 — Global coverage and authentic data
 Owner requires worldwide country coverage and real-world data rather than fictional content. See docs/GLOBAL-DATA.md; supersedes limited-country final scope. Public intelligence uses verified source-linked observations and transparent gaps. Hypothetical scenarios remain clearly separated and optional; no private data or fabricated facts. Implementation/coverage verification pending.
+# V2 rebuild memory — 2026-12-06
+
+- Owner superseded V1 preservation during development with a clean V2 rebuild. Work only on `rebuild/fincore-v2`; preserve `archive/fincore-v1-2026-12-06`; do not force-push, alter `main`, deploy incomplete V2 or touch WIN.
+- The first V2 slice lives under `v2/` and uses verified UN M49 and World Bank snapshots plus versioned CC0 Natural Earth geometry. Missing observations remain null; regional/city values are not inferred.
+- V2 acceptance path is Poland → Pomorskie → Gdańsk. Pomorskie and Gdańsk currently show an explicit unavailable state because the GUS/BDL adapter is queued; this is intentional evidence discipline, not a placeholder value.
+- Pages unpublish is not independently verified: GitHub Pages API still reports `status: built`, source `main:/`, and public HTTPS serves the V1 title. Issue #2 records the blocker.
+- Coverage and queue: `docs/V2-COVERAGE-MATRIX.md`, `docs/V2-BACKLOG.md`. Current local evidence is 22 passing Node tests and module syntax checks; hosted V2 browser receipt is still required.
+

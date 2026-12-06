@@ -1,0 +1,82 @@
+import {catalogMetadata, getCountry, getIndicator, listContinents, listIndicators, searchCountries, sourceRegistry} from './catalog.mjs';
+import {listRegions, getRegionalSource} from './regions.mjs';
+import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
+import {renderChart, renderProfile, renderTable, renderText} from './views.mjs';
+import {downloadText, recordsToCsv, reportPayload} from './export.mjs';
+import {normalizeLocale, translate} from './i18n.mjs';
+
+const savedLocale = typeof localStorage === 'undefined' ? '' : localStorage.getItem('fincore-v2-locale');
+const browserLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en';
+const state = {locale: normalizeLocale(savedLocale || browserLocale), query: '', continent: '', selectedCode: 'POL', selectedIndicator: 'gdpGrowth', selectedRegionId: 'POL', view: 'map', comparisonCodes: [], mapZoom: 1, geometry: null};
+const $ = (id) => document.getElementById(id);
+const t = (key, values = {}) => translate(key, state.locale, values);
+const number = (value) => value === null || value === undefined ? '—' : new Intl.NumberFormat(state.locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value);
+
+function setText(id, key, values) { const element = $(id); if (element) element.textContent = t(key, values); }
+function selectedCountry() { return getCountry(state.selectedCode) ?? getCountry('POL'); }
+function selectedIndicator() { return getIndicator(state.selectedIndicator) ?? getIndicator('gdpGrowth'); }
+function selectedRegion() { return listRegions(state.selectedCode).find((region) => region.id === state.selectedRegionId) ?? listRegions(state.selectedCode)[0] ?? {id: state.selectedCode, coverage: 'available', sourceId: 'unM49'}; }
+function countryLabel(country) { return country.names[state.locale] ?? country.name; }
+
+function applyLocale() {
+  document.documentElement.lang = state.locale;
+  document.title = t('page.title');
+  for (const button of document.querySelectorAll('[data-locale]')) { button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)); }
+  setText('brand-kicker', 'brand.kicker'); setText('brand-name', 'brand.name'); setText('brand-sub', 'brand.sub'); setText('hero-eyebrow', 'hero.eyebrow'); setText('hero-title', 'hero.title'); setText('hero-body', 'hero.body'); setText('hero-badge', 'hero.badge');
+  setText('explorer-heading', 'section.explorer'); setText('map-heading', 'section.map'); setText('profile-heading', 'section.profile'); setText('view-heading', 'section.view'); setText('compare-heading', 'section.compare'); setText('source-heading', 'source.title'); setText('notice-v2', 'notice.v2'); setText('notice-cfo', 'notice.cfo');
+  const labels = {search: 'control.search', continent: 'control.continent', country: 'control.country', region: 'control.region', indicator: 'control.indicator', period: 'control.period'}; for (const [id, key] of Object.entries(labels)) { const label = document.querySelector(`label[for="${id}"]`); if (label) label.textContent = t(key); }
+  setText('map-hint', 'view.mapHint'); setText('source-body', 'source.body'); setText('footer-source', 'footer.source'); setText('footer-rollback', 'footer.rollback');
+  $('locale-en').textContent = 'EN'; $('locale-pl').textContent = 'PL';
+  $('view-map').textContent = t('control.map'); $('view-chart').textContent = t('control.chart'); $('view-table').textContent = t('control.table'); $('view-text').textContent = t('control.text'); $('add-peer').textContent = t('control.compare'); $('export-csv').textContent = t('control.exportCsv'); $('export-json').textContent = t('control.exportJson'); $('zoom-in').textContent = '+'; $('zoom-out').textContent = '−'; $('reset-map').textContent = t('control.reset');
+  renderControls(); render();
+}
+
+function renderControls() {
+  const continent = $('continent'); const current = continent.value; continent.replaceChildren(); continent.append(new Option(t('control.allContinents'), '')); for (const value of listContinents()) continent.append(new Option(value, value)); continent.value = listContinents().includes(current) ? current : state.continent; state.continent = continent.value;
+  const indicators = $('indicator'); const previous = indicators.value || state.selectedIndicator; indicators.replaceChildren(); for (const definition of listIndicators()) indicators.append(new Option(t(definition.labelKey), definition.id)); indicators.value = previous; state.selectedIndicator = indicators.value;
+  const compare = $('compare-country'); const compareValue = compare.value; compare.replaceChildren(); compare.append(new Option(state.locale === 'pl' ? 'Wybierz kraj…' : 'Choose a country…', '')); for (const country of searchCountries('', '')) compare.append(new Option(`${countryLabel(country)} · ${country.code}`, country.code)); compare.value = compareValue;
+  const region = $('region'); const previousRegion = state.selectedRegionId; region.replaceChildren(); for (const entity of listRegions(state.selectedCode)) region.append(new Option(t(entity.labelKey), entity.id)); region.value = listRegions(state.selectedCode).some((entity) => entity.id === previousRegion) ? previousRegion : state.selectedCode; state.selectedRegionId = region.value;
+}
+
+function renderCountryResults() {
+  const list = $('country-results'); list.replaceChildren(); const results = searchCountries(state.query, state.continent).slice(0, 60); $('result-count').textContent = `${results.length} / ${catalogMetadata.countryCount}`;
+  for (const country of results) { const item = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.className = country.code === state.selectedCode ? 'country-result selected' : 'country-result'; button.textContent = `${countryLabel(country)} · ${country.code}`; button.addEventListener('click', () => { state.selectedCode = country.code; state.selectedRegionId = country.code; renderControls(); render(); }); item.append(button); list.append(item); }
+}
+
+function renderProfileAndViews() {
+  const country = selectedCountry(); const indicator = selectedIndicator(); const observation = country.observations[indicator.id]; const region = selectedRegion(); const source = sourceRegistry[indicator.sourceId] ?? sourceRegistry.worldBank;
+  renderProfile($('profile'), {country, indicator, observation: region.coverage === 'unavailable' ? {value: null, period: catalogMetadata.observationPeriod, frequency: indicator.frequency} : observation, region, locale: state.locale, t});
+  const comparison = [country, ...state.comparisonCodes.map(getCountry).filter(Boolean).filter((peer) => peer.code !== country.code)];
+  $('view-map-panel').hidden = state.view !== 'map'; $('view-chart-panel').hidden = state.view !== 'chart'; $('view-table-panel').hidden = state.view !== 'table'; $('view-text-panel').hidden = state.view !== 'text';
+  if (state.view === 'chart') renderChart($('view-chart-panel'), comparison, indicator, state.locale, t); if (state.view === 'table') renderTable($('view-table-panel'), comparison, indicator, state.locale, t); if (state.view === 'text') renderText($('view-text-panel'), country, indicator, region.coverage === 'unavailable' ? {value: null, period: catalogMetadata.observationPeriod, frequency: indicator.frequency} : observation, region.coverage === 'unavailable' ? getRegionalSource(region) : source, state.locale, t);
+  const sourceLink = $('source-link'); sourceLink.href = (region.coverage === 'unavailable' ? getRegionalSource(region) : source).url; sourceLink.textContent = (region.coverage === 'unavailable' ? getRegionalSource(region) : source).title;
+  $('profile-updated').textContent = t('profile.updated', {period: catalogMetadata.observationPeriod, retrieved: catalogMetadata.retrievedAt});
+  $('coverage-summary').textContent = t('status.coverage', {available: country.coverage, missing: 3 - country.coverage});
+  $('selection-summary').textContent = t('status.selected', {name: countryLabel(country)});
+  $('region-status').textContent = region.coverage === 'unavailable' ? t('status.noData') : t('profile.national');
+  const comparisonList = $('comparison-list'); comparisonList.replaceChildren(); if (comparison.length === 1) comparisonList.append(document.createTextNode(t('comparison.empty'))); else for (const peer of comparison.slice(1)) { const row = document.createElement('li'); row.textContent = `${countryLabel(peer)} · ${number(peer.observations[indicator.id].value)}${peer.observations[indicator.id].value === null ? '' : indicator.unit}`; const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'inline-button'; remove.textContent = t('comparison.remove'); remove.addEventListener('click', () => { state.comparisonCodes = state.comparisonCodes.filter((code) => code !== peer.code); render(); }); row.append(' ', remove); comparisonList.append(row); }
+}
+
+function renderMap() {
+  if (!state.geometry) { $('map-status').textContent = 'Loading geometry…'; return; }
+  const summary = renderWorldMap($('world-map'), state.geometry, searchCountries('', ''), {selectedCode: state.selectedCode, indicatorId: state.selectedIndicator, locale: state.locale, onSelect: (code) => { if (getCountry(code)) { state.selectedCode = code; state.selectedRegionId = code; renderControls(); render(); } }});
+  $('map-status').textContent = t('status.map', {matched: summary.matched, total: summary.total}); setMapZoom($('world-map'), state.mapZoom);
+}
+
+function render() { renderCountryResults(); renderMap(); renderProfileAndViews(); }
+
+function wire() {
+  $('search').addEventListener('input', (event) => { state.query = event.target.value; renderCountryResults(); });
+  $('continent').addEventListener('change', (event) => { state.continent = event.target.value; renderCountryResults(); });
+  $('indicator').addEventListener('change', (event) => { state.selectedIndicator = event.target.value; render(); });
+  $('region').addEventListener('change', (event) => { state.selectedRegionId = event.target.value; render(); });
+  for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => { state.view = button.dataset.view; for (const candidate of document.querySelectorAll('[data-view]')) candidate.setAttribute('aria-pressed', String(candidate === button)); render(); });
+  $('add-peer').addEventListener('click', () => { const code = $('compare-country').value; if (code && code !== state.selectedCode && !state.comparisonCodes.includes(code)) state.comparisonCodes.push(code); $('compare-country').value = ''; render(); });
+  $('zoom-in').addEventListener('click', () => { state.mapZoom = Math.min(3, state.mapZoom + 0.25); renderMap(); }); $('zoom-out').addEventListener('click', () => { state.mapZoom = Math.max(1, state.mapZoom - 0.25); renderMap(); }); $('reset-map').addEventListener('click', () => { state.mapZoom = 1; renderMap(); });
+  $('export-csv').addEventListener('click', () => { const country = selectedCountry(); const indicator = selectedIndicator(); const rows = [country, ...state.comparisonCodes.map(getCountry).filter(Boolean)].map((entry) => { const observation = entry.observations[indicator.id]; return {country: countryLabel(entry), iso3: entry.code, m49: entry.m49, indicator: indicator.worldBankCode, value: observation.value, unit: observation.unit, period: observation.period, status: observation.status, source: sourceRegistry[indicator.sourceId].url}; }); downloadText(document, `fincore-v2-${country.code}-${indicator.id}.csv`, recordsToCsv(rows), 'text/csv;charset=utf-8'); });
+  $('export-json').addEventListener('click', () => { const country = selectedCountry(); const indicator = selectedIndicator(); const region = selectedRegion(); const observation = region.coverage === 'unavailable' ? {value: null, period: catalogMetadata.observationPeriod, frequency: indicator.frequency, status: 'unavailable', sourceId: region.sourceId} : country.observations[indicator.id]; const payload = reportPayload({country, indicator, observation, source: region.coverage === 'unavailable' ? getRegionalSource(region) : sourceRegistry[indicator.sourceId], locale: state.locale, regionId: region.id}); downloadText(document, `fincore-v2-${country.code}-${indicator.id}.json`, JSON.stringify(payload, null, 2), 'application/json'); });
+  for (const button of document.querySelectorAll('[data-locale]')) button.addEventListener('click', () => { state.locale = normalizeLocale(button.dataset.locale); localStorage.setItem('fincore-v2-locale', state.locale); applyLocale(); });
+}
+
+async function init() { applyLocale(); wire(); try { state.geometry = await loadWorldGeometry(); render(); } catch (error) { $('map-status').textContent = error.message; } }
+init();
