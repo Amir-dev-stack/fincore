@@ -31,7 +31,7 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#world-map path")).to_have_count(177)
         expect(page.locator("#map-status")).to_contain_text("of 248")
         expect(page.locator("#profile h3")).to_have_text("Poland")
-        expect(page.locator("#profile")).to_contain_text("3 / 3")
+        expect(page.locator("#profile")).to_contain_text("4 / 4")
         page.locator("#search").fill("Poland")
         expect(page.locator("#country-results li")).to_have_count(1)
         page.get_by_role("button", name="Poland · POL").click()

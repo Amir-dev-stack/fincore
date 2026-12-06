@@ -23,7 +23,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | --- | --- | --- | --- |
 | 01 General/geography | Capital, area, borders, languages, currency, time zones, divisions | UN M49, Natural Earth, national statistical offices | Queued |
 | 02 Demography | Population, growth, age/sex, density, births/deaths, fertility, longevity, migration, projections | World Bank, UN DESA, national statistics | Queued |
-| 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation: three World Bank indicators only; 2020–2025 history slice added |
+| 03 Macro | GDP nominal/real/PPP, growth, CPI, rates, reserves, FX, debt, FDI, productivity | World Bank, IMF, OECD, central banks | Foundation: four World Bank indicators (growth, inflation, unemployment, GDP per capita); 2020–2025 history slice added |
 | 04 Labor | Unemployment, participation, wages, occupations, shortages, vacancies, labor costs | ILOSTAT, Eurostat, national statistics | Queued |
 | 05 Companies | Public-company facts, statements, formation/closures/insolvencies | Official exchanges, filings, registries | Queued |
 | 06 Startups/innovation | Startups, funding, patents, AI, survival and support | Official registries, WIPO, national agencies | Queued |
@@ -50,7 +50,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | 27 Environment | Climate, water, emissions, pollution, land and hazards | Environmental agencies, EEA, World Bank | Queued |
 | 28 Political/institutional | Institutions, governance, election dates and legal framework | Official government/election sources | Queued |
 | 29 Regional statistics | Country → region → city → lower unit where supported | GUS/BDL, Eurostat GISCO, national sources | Foundation: Poland population 2020–2025 at national/voivodeship/city; broader indicators queued |
-| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for three macro indicators; revisions/longer series queued |
+| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for four macro indicators; revisions/longer series queued |
 | 31 Forecasts | Published projections with vintage, scenario and uncertainty | UN/World Bank/IMF and official forecasts | Queued |
 
 ## Expansion requirements and verification gates

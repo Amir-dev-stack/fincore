@@ -16,7 +16,7 @@ export function renderProfile(container, {country, indicator, observation, regio
   const grid = node(container.ownerDocument, 'div'); grid.className = 'profile-grid';
   const cards = [
     [t('profile.country'), country.type === 'territory' ? (locale === 'pl' ? 'Terytorium / obszar' : 'Territory / area') : (locale === 'pl' ? 'Kraj / obszar' : 'Country / area')],
-    [t('profile.coverage'), `${country.coverage} / 3`],
+    [t('profile.coverage'), `${country.coverage} / ${Object.keys(country.observations).length}`],
     [t('profile.regionState'), region?.id === country.code ? t('profile.national') : region?.coverage === 'unavailable' ? t('profile.regionUnavailable') : t('profile.regionAvailable')],
     [t('profile.source'), observation.value === null ? '—' : t(indicator.labelKey)]
   ];

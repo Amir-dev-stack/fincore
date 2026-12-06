@@ -6,7 +6,7 @@ import {writeFile} from 'node:fs/promises';
 import {globalDirectory} from '../global-directory.mjs';
 
 const periods = ['2020', '2021', '2022', '2023', '2024', '2025'];
-const indicators = {gdpGrowth: 'NY.GDP.MKTP.KD.ZG', inflation: 'FP.CPI.TOTL.ZG', unemployment: 'SL.UEM.TOTL.ZS'};
+const indicators = {gdpGrowth: 'NY.GDP.MKTP.KD.ZG', inflation: 'FP.CPI.TOTL.ZG', unemployment: 'SL.UEM.TOTL.ZS', gdpPerCapita: 'NY.GDP.PCAP.CD'};
 const base = 'https://api.worldbank.org/v2/country/all/indicator';
 const byCode = new Map(globalDirectory.map((entry) => [entry.alpha3, entry]));
 

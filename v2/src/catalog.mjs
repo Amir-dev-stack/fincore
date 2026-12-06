@@ -14,22 +14,24 @@ export const sourceRegistry = Object.freeze({
 export const indicatorDefinitions = Object.freeze([
   Object.freeze({id: 'gdpGrowth', labelKey: 'indicator.gdpGrowth', worldBankCode: 'NY.GDP.MKTP.KD.ZG', unit: '%', frequency: 'annual', definition: 'Annual percentage growth rate of GDP at market prices based on constant local currency.', sourceId: 'worldBank', status: 'actual'}),
   Object.freeze({id: 'inflation', labelKey: 'indicator.inflation', worldBankCode: 'FP.CPI.TOTL.ZG', unit: '%', frequency: 'annual', definition: 'Consumer price index, annual percentage change.', sourceId: 'worldBank', status: 'actual'}),
-  Object.freeze({id: 'unemployment', labelKey: 'indicator.unemployment', worldBankCode: 'SL.UEM.TOTL.ZS', unit: '%', frequency: 'annual', definition: 'Unemployment, total percentage of total labor force, modeled ILO estimate.', sourceId: 'worldBank', status: 'actual'})
+  Object.freeze({id: 'unemployment', labelKey: 'indicator.unemployment', worldBankCode: 'SL.UEM.TOTL.ZS', unit: '%', frequency: 'annual', definition: 'Unemployment, total percentage of total labor force, modeled ILO estimate.', sourceId: 'worldBank', status: 'actual'}),
+  Object.freeze({id: 'gdpPerCapita', labelKey: 'indicator.gdpPerCapita', worldBankCode: 'NY.GDP.PCAP.CD', unit: ' USD / person', frequency: 'annual', definition: 'GDP per capita in current US dollars.', sourceId: 'worldBank', status: 'actual'})
 ]);
 
 const definitionsById = new Map(indicatorDefinitions.map((definition) => [definition.id, definition]));
 const worldBankByCode = new Map(publicDataSnapshot.records.map((record) => [record.code, record]));
 const historyByKey = new Map(v2History.map((record) => [`${record.code}:${record.period}:${record.indicator}`, record]));
+const latestHistoryByKey = new Map(v2History.filter((record) => record.period === v2HistoryMetadata.periods.at(-1)).map((record) => [`${record.code}:${record.indicator}`, record]));
 const localNames = Object.freeze({POL: Object.freeze({en: 'Poland', pl: 'Polska'}), DEU: Object.freeze({en: 'Germany', pl: 'Niemcy'}), FRA: Object.freeze({en: 'France', pl: 'Francja'}), USA: Object.freeze({en: 'United States', pl: 'Stany Zjednoczone'}), AZE: Object.freeze({en: 'Azerbaijan', pl: 'Azerbejdżan'})});
 
 function makeObservation(record, definition) {
-  const value = record?.[definition.id] ?? null;
+  const value = record?.[definition.id] ?? latestHistoryByKey.get(`${record?.code}:${definition.id}`)?.value ?? null;
   return Object.freeze({value: typeof value === 'number' && Number.isFinite(value) ? value : null, unit: definition.unit, period: publicDataSnapshot.period, frequency: definition.frequency, status: value === null ? 'unavailable' : definition.status, sourceId: definition.sourceId});
 }
 
 export const countryCatalog = Object.freeze(globalDirectory.map((entry) => {
   const record = worldBankByCode.get(entry.alpha3);
-  const observations = Object.fromEntries(indicatorDefinitions.map((definition) => [definition.id, makeObservation(record, definition)]));
+  const observations = Object.fromEntries(indicatorDefinitions.map((definition) => [definition.id, makeObservation(record ? {...record, code: entry.alpha3} : {code: entry.alpha3}, definition)]));
   return Object.freeze({
     id: `country:${entry.alpha3}`,
     code: entry.alpha3,
