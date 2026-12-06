@@ -12,3 +12,6 @@ details.capability-registry { margin-top: 1rem; padding: .7rem .8rem; border: 1p
 .studio-kpi { display: flex; align-items: baseline; gap: .5rem; margin-top: .4rem; padding: .65rem .75rem; border-left: 3px solid var(--accent); background: rgb(20 38 61 / .55); }
 .studio-kpi strong { font-size: 1.45rem; color: var(--accent); }
 .studio-kpi small { color: var(--muted); }
+.studio-multiline { width: 100%; max-width: 26rem; height: 8rem; margin-top: .35rem; background: #0b1828; border-radius: 8px; }
+.studio-series { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.studio-series-0 { stroke: var(--accent); } .studio-series-1 { stroke: var(--accent-2); } .studio-series-2 { stroke: #9ea7ff; } .studio-series-3 { stroke: #ff7e8d; }

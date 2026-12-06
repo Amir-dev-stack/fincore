@@ -6,7 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
-const rendererIds = Object.freeze(['bar', 'gauge', 'line', 'report', 'table']);
+const rendererIds = Object.freeze(['bar', 'gauge', 'line', 'multi-line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -66,6 +66,16 @@ function renderPreview(document, widget, preview, t) {
     const card = node(document, 'div'); card.className = 'studio-kpi'; card.setAttribute('role', 'status');
     card.append(node(document, 'strong', formatValue(preview.kpiValue, preview.locale)), node(document, 'small', `${preview.kpiLabel ?? ''} · ${preview.kpiPeriod ?? ''}`));
     box.append(card); return box;
+  }
+  if (widget.visualizationId === 'multi-line') {
+    const series = (preview.series ?? []).filter((entry) => (entry.history ?? []).some((observation) => typeof observation.value === 'number'));
+    if (!series.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
+    const allValues = series.flatMap((entry) => entry.history.map((observation) => observation.value).filter((value) => typeof value === 'number'));
+    const min = Math.min(...allValues); const max = Math.max(...allValues); const range = max - min || 1;
+    const svg = svgNode(document, 'svg'); svg.className.baseVal = 'studio-multiline'; svg.setAttribute('viewBox', '0 0 420 150'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId));
+    series.forEach((entry, seriesIndex) => { const points = entry.history.map((observation, index) => typeof observation.value === 'number' ? `${20 + index * (380 / Math.max(entry.history.length - 1, 1))},${115 - ((observation.value - min) / range) * 90}` : '').filter(Boolean).join(' '); const line = svgNode(document, 'polyline'); line.setAttribute('points', points); line.setAttribute('class', `studio-series studio-series-${seriesIndex % 4}`); svg.append(line); });
+    box.append(svg);
+    const legend = node(document, 'ul'); legend.className = 'studio-preview-list'; for (const entry of series) legend.append(node(document, 'li', `${entry.label} · ${formatValue(entry.history.at(-1)?.value ?? null, preview.locale)}`)); box.append(legend); return box;
   }
   const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
   if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
