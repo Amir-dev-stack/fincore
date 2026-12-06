@@ -20,5 +20,8 @@ Assets: public source integrity, deployment integrity, visitor privacy, accuracy
 5. Test actual HTTPS deployment, CSP behavior and browser console/network; verify published artifact matches reviewed source. Document header limitations and compensating controls.
 6. Independent review of release diff, findings, rollback instructions and evidence in docs/STATUS.md. Do not publish with unresolved critical/high issues or missing mandatory security evidence. If blocked, report sanitized status in issue #2, continue unrelated work, and use private channel for sensitive details.
 
-## Initial status
-Policy created; implementation and security verification are pending. No scan, hosting settings change, security test or deployment is claimed by this document.
+## V2 gate status — 2026-12-06
+
+The executable static gate is implemented at `scripts/security-gate.mjs` and runs in both acceptance matrices. It reviews tracked files for credential-like paths/patterns, audits V2 runtime modules for unsafe DOM/eval sinks and uncontrolled network calls, checks the V2 CSP/referrer policy, confirms the read-only workflow permission boundary, and records that no runtime dependency manifest is tracked. Local execution passed and hosted acceptance [47659636793](https://github.com/Amir-dev-stack/fincore/actions/runs/47659636793) passed the gate plus Chromium, Firefox and WebKit browser smoke. WebKit compatibility requires `style-src 'unsafe-inline'`; this is limited to styles, while script, connection, object, frame, base and form directives remain constrained and the runtime uses safe DOM construction.
+
+The V2 release gate is not complete: the V2 HTTPS deployment/header check cannot be performed while GitHub Pages independently serves V1 from `main`. No V2 production deployment or response-header protection is claimed.
