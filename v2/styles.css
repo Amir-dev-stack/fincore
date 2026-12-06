@@ -25,3 +25,5 @@ details.capability-registry { margin-top: 1rem; padding: .7rem .8rem; border: 1p
 .studio-lollipop-baseline { stroke: #6b7e96; stroke-width: 1; stroke-dasharray: 3 3; }
 .studio-lollipop-stem { stroke: var(--accent); stroke-width: 2; }
 .studio-lollipop-dot { stroke: #0b1828; stroke-width: 1; }
+.studio-histogram { width: 100%; max-width: 26rem; height: 8rem; margin-top: .35rem; background: #0b1828; border-radius: 8px; }
+.studio-histogram-bar { fill: var(--accent); }
