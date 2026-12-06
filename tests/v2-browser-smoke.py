@@ -34,7 +34,7 @@ def check(url, browser_name, executable, screenshots):
         assert page.locator("#world-map path.unjoined[tabindex='0']").count() == 0
         expect(page.locator("#world-map path[aria-current='true']")).to_have_count(1)
         expect(page.locator("#profile h3")).to_have_text("Poland")
-        expect(page.locator("#profile")).to_contain_text("4 / 4")
+        expect(page.locator("#profile")).to_contain_text("5 / 5")
         page.locator("#search").fill("Poland")
         expect(page.locator("#country-results li")).to_have_count(1)
         page.get_by_role("button", name="Poland · POL").click()
