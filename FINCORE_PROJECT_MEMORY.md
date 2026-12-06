@@ -35,5 +35,5 @@ Owner requires worldwide country coverage and real-world data rather than fictio
 - The first V2 slice lives under `v2/` and uses verified UN M49 and World Bank snapshots plus versioned CC0 Natural Earth geometry. Missing observations remain null; regional/city values are not inferred.
 - V2 acceptance path is Poland → Pomorskie → Gdańsk. Pomorskie and Gdańsk currently show an explicit unavailable state because the GUS/BDL adapter is queued; this is intentional evidence discipline, not a placeholder value.
 - Pages unpublish is not independently verified: GitHub Pages API still reports `status: built`, source `main:/`, and public HTTPS serves the V1 title. Issue #2 records the blocker.
-- Coverage and queue: `docs/V2-COVERAGE-MATRIX.md`, `docs/V2-BACKLOG.md`. Current local evidence is 22 passing Node tests and module syntax checks; hosted V2 browser receipt is still required.
+- Coverage and queue: `docs/V2-COVERAGE-MATRIX.md`, `docs/V2-BACKLOG.md`. Current local evidence is 22 passing Node tests and module syntax checks; hosted V2 receipt `47655497884` passed Chromium, Firefox and WebKit. The official World Bank history slice covers 2020–2025 for GDP growth, inflation and unemployment; longer history, revisions and other GIE domains remain queued.
 
