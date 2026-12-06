@@ -39,7 +39,7 @@ export function renderChart(container, countries, indicator, locale, t, {period 
   values.forEach((entry, index) => { const x = 70 + index * Math.max(48, 600 / Math.max(values.length, 1)); const value = entry.value; const bar = svgNode(container.ownerDocument, 'rect'); const height = value === null || value === undefined ? 0 : Math.max(2, ((value - min) / range) * 180); bar.setAttribute('x', String(x)); bar.setAttribute('y', String(245 - height)); bar.setAttribute('width', '30'); bar.setAttribute('height', String(height)); bar.setAttribute('class', value === null || value === undefined ? 'bar missing' : 'bar'); bar.setAttribute('tabindex', '0'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${entry.country.names[locale] ?? entry.country.name}: ${formatValue(value, locale)}${value === null || value === undefined ? '' : indicator.unit}`); const title = svgNode(container.ownerDocument, 'title'); title.textContent = bar.getAttribute('aria-label'); bar.append(title); svg.append(bar); const label = svgNode(container.ownerDocument, 'text'); label.setAttribute('x', String(x + 15)); label.setAttribute('y', '272'); label.setAttribute('text-anchor', 'middle'); label.setAttribute('class', 'chart-label'); label.textContent = entry.country.code; svg.append(label); });
   container.append(heading, hint, svg);
   const historyHeading = node(container.ownerDocument, 'h4', `${t('control.period')} · ${indicator.labelKey ? t(indicator.labelKey) : ''}`);
-  const historyTable = node(container.ownerDocument, 'table'); historyTable.className = 'evidence-table history-table';
+  const historyTable = node(container.ownerDocument, 'table'); historyTable.className = 'evidence-table history-table'; historyTable.append(node(container.ownerDocument, 'caption', `${t(indicator.labelKey)} · ${t('control.period')}`));
   const historyHead = node(container.ownerDocument, 'thead'); const historyRow = node(container.ownerDocument, 'tr'); for (const label of [t('control.period'), t(indicator.labelKey), t('profile.source')]) historyRow.append(node(container.ownerDocument, 'th', label)); historyHead.append(historyRow); historyTable.append(historyHead);
   const historyBody = node(container.ownerDocument, 'tbody'); for (const observation of history) { const row = node(container.ownerDocument, 'tr'); for (const cell of [observation.period, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, observation.value === null ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell)); historyBody.append(row); } historyTable.append(historyBody); container.append(historyHeading, historyTable);
 }
@@ -48,7 +48,7 @@ export function renderTable(container, countries, indicator, locale, t, {period 
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
   const hint = node(container.ownerDocument, 'p', t('view.tableHint')); hint.className = 'muted';
-  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table';
+  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table'; table.append(node(container.ownerDocument, 'caption', `${t(indicator.labelKey)} · ${t('control.period')}`));
   const thead = node(container.ownerDocument, 'thead'); const header = node(container.ownerDocument, 'tr');
   for (const label of [t('profile.country'), 'ISO3', 'M49', t(indicator.labelKey), t('control.period'), t('profile.source')]) header.append(node(container.ownerDocument, 'th', label));
   thead.append(header); table.append(thead);
@@ -71,7 +71,7 @@ export function renderReport(container, country, indicators, locale, t, {history
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t('report.title'));
   const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${t('report.actual')}`); intro.className = 'muted';
-  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table report-table';
+  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table report-table'; table.append(node(container.ownerDocument, 'caption', t('report.title')));
   const head = node(container.ownerDocument, 'thead'); const headRow = node(container.ownerDocument, 'tr'); for (const label of [t('report.metric'), t('report.start'), t('report.latest'), t('report.change'), t('profile.source')]) headRow.append(node(container.ownerDocument, 'th', label)); head.append(headRow); table.append(head);
   const body = node(container.ownerDocument, 'tbody');
   for (const indicator of indicators) {

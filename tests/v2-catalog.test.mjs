@@ -23,6 +23,7 @@ test('V2 catalog preserves the complete country spine and explicit missingness',
   assert.deepEqual(listPeriods(), ['2020', '2021', '2022', '2023', '2024', '2025']);
   assert.equal(getHistory('POL', 'gdpGrowth').length, 6);
   assert.equal(getObservation('POL', 'gdpGrowth', '2024').period, '2024');
+  assert.equal(getObservation('POL', 'gdpPerCapita', '2025').unit, ' USD / person');
   assert.ok(availableHistoryCount('gdpGrowth', '2024') > 100);
 });
 

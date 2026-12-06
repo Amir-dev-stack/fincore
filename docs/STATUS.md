@@ -8,14 +8,14 @@ The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The 
 
 ## Verified local checks
 
-- `node --test tests/*.test.mjs` passed all 19 tests, including every valid combination of the three policy inputs, public-data provenance/missing-value coverage, model classification, citation integrity, fallback behavior, adversarial prompt handling, localization catalog coverage, and statement/ledger reconciliation.
+- `node --test tests/*.test.mjs` passes all 24 tests, including the V1 financial/model suite and V2 catalog, source, visualization, studio and indicator-unit checks.
 - `node --check app.mjs` passed.
 - The browser smoke suite covers load and console errors, keyboard navigation, an accessibility-tree snapshot of the main workspace, chart and table agreement, recovery and reset, cost-cap rules, invoice review, reconciliation, both downloads, reduced-motion styling, and a 375 px viewport. GitHub Actions runs it across Chromium, Firefox and WebKit.
 - Independent review checked both challenge presets, budget arithmetic and all 16 reconciliation subsets.
 - The decision search is covered by a deterministic model test and the browser smoke workflow. It searches the selected challenge's tested policy grid, preserves integer-cent reconciliation, and includes the selected result in the JSON decision brief.
 - The public-data snapshot is covered by a provenance and missing-value test, a source dictionary, and a reproducible build-time fetch script. It remains separate from synthetic CFO data and makes no real-time claim.
 - Ask FINCORE is covered by model metadata, grounded-answer, citation, missing-value, unsupported-input and prompt-injection tests. The project-authored local model has 310 smoothed token parameters, a 240-character input cap, no network access and a measured mean classification time of 0.0068 ms in the Node benchmark; deterministic tools produce the financial values.
-- The worldwide directory contains 248 deduplicated UN M49 country/area entries. The 2025 World Bank snapshot has 185 non-missing GDP-growth records, 168 non-missing inflation records and 181 non-missing unemployment records; missing observations remain explicit `null` values. The ingestion scripts verify pagination, stable ISO/M49 identifiers and official-source provenance.
+- The worldwide directory contains 248 deduplicated UN M49 country/area entries. The 2020–2025 World Bank history asset covers four indicators, including GDP per capita; missing observations remain explicit `null` values. The ingestion scripts verify pagination, stable ISO/M49 identifiers and official-source provenance.
 - The EN/PL localization slice now covers core navigation, KPI cards, forecast controls, decision lab, public-data/directory/Ask panels, budget tables, invoice/reconciliation labels and primary dynamic messages. Complete chart-axis, export-copy and accessibility-label audit remains a documented follow-up.
 
 ## Project memory
