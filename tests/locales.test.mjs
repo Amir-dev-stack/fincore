@@ -15,4 +15,6 @@ test('locale catalog has stable English and Polish keys with interpolation', () 
   assert.match(translate('chart.tooltip', 'en', {week: 1, scenario: '$14,000', baseline: '$14,000'}), /Week 1/);
   assert.equal(translate('skip.main', 'pl'), 'Przejdź do głównej treści');
   assert.equal(translate('plan.disclaimer', 'pl'), 'Przykładowe ograniczenia używają danych syntetycznych i uzgodnionych warunków dostawców. Wyszukiwanie nie oznacza optimum globalnego.');
+  assert.equal(translate('directory.iso', 'pl', {code: 'POL'}), 'ISO POL');
+  assert.match(translate('ask.statusDetail', 'pl', {status: 'Odpowiedź ugruntowana', intent: 'wskaźnik publiczny', confidence: 92}), /intencja wskaźnik publiczny/);
 });

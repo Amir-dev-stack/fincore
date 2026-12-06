@@ -90,7 +90,7 @@ function renderDirectory(query = '') {
     const name = document.createElement('strong');
     name.textContent = entry.name;
     const code = document.createElement('span');
-    code.textContent = `ISO ${entry.alpha3} · M49 ${entry.m49} · ${entry.region || t('directory.regionUnknown')}`;
+    code.textContent = `${t('directory.iso', {code: entry.alpha3})} · ${t('directory.m49', {code: entry.m49})} · ${entry.region || t('directory.regionUnknown')}`;
     const coverage = document.createElement('span');
     coverage.textContent = observed.has(entry.alpha3) ? t('directory.available') : t('directory.only');
     coverage.className = observed.has(entry.alpha3) ? 'coverage available' : 'coverage';
@@ -109,7 +109,7 @@ function renderAskResult(result) {
   answer.hidden = false;
   byId('ask-answer-text').textContent = result.answer;
   const classification = result.classification;
-  byId('ask-status').textContent = `${t(result.mode === 'grounded' ? 'ask.statusGrounded' : 'ask.statusFallback')} · intent ${classification.label} · model confidence ${Math.round(classification.confidence * 100)}%`;
+  byId('ask-status').textContent = t('ask.statusDetail', {status: t(result.mode === 'grounded' ? 'ask.statusGrounded' : 'ask.statusFallback'), intent: t('ask.intent.' + classification.label), confidence: Math.round(classification.confidence * 100)});
   byId('ask-method').textContent = t('ask.method', {version: modelCard.version, architecture: modelCard.architecture});
   const evidence = byId('ask-evidence');
   evidence.replaceChildren();
@@ -215,7 +215,7 @@ function renderAudit() {
     row.cells[2].className = invoice.reasons.length ? 'flag' : 'clear';
     const action = row.insertCell();
     if (!invoice.reasons.length) {
-      action.textContent = '—';
+      action.textContent = t('controls.none');
       continue;
     }
     const button = document.createElement('button');

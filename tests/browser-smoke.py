@@ -54,6 +54,8 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator(".skip")).to_have_text("Przejdź do głównej treści")
         expect(page.locator(".brand small")).to_have_text("Obszar finansowy")
         expect(page.locator("a[data-i18n='source.worldBank']")).to_have_text("Źródło: Bank Światowy")
+        expect(page.locator("#ask-status")).to_contain_text("intencja")
+        expect(page.locator("#country-results li").first).to_contain_text("ISO")
         expect(page.locator("[data-i18n='metric.low']")).to_have_text("Najniższa tygodniowa gotówka")
         expect(page.locator("nav")).to_have_attribute("aria-label", "Obszar roboczy")
         expect(page.locator(".metrics").first).to_have_attribute("aria-label", "Wskaźniki gotówkowe dla kierownictwa")
