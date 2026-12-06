@@ -6,7 +6,14 @@ import {writeFile} from 'node:fs/promises';
 import {globalDirectory} from '../global-directory.mjs';
 
 const periods = ['2020', '2021', '2022', '2023', '2024', '2025'];
-const indicators = {gdpGrowth: 'NY.GDP.MKTP.KD.ZG', inflation: 'FP.CPI.TOTL.ZG', unemployment: 'SL.UEM.TOTL.ZS', gdpPerCapita: 'NY.GDP.PCAP.CD', population: 'SP.POP.TOTL', lifeExpectancy: 'SP.DYN.LE00.IN'};
+const indicators = {
+  gdpGrowth: 'NY.GDP.MKTP.KD.ZG', inflation: 'FP.CPI.TOTL.ZG', unemployment: 'SL.UEM.TOTL.ZS',
+  gdpPerCapita: 'NY.GDP.PCAP.CD', population: 'SP.POP.TOTL', lifeExpectancy: 'SP.DYN.LE00.IN',
+  populationGrowth: 'SP.POP.GROW', laborParticipation: 'SL.TLF.CACT.ZS', youthUnemployment: 'SL.UEM.1524.ZS',
+  tradePercentGdp: 'NE.TRD.GNFS.ZS', internetUsers: 'IT.NET.USER.ZS', educationSpending: 'SE.XPD.TOTL.GD.ZS',
+  healthSpending: 'SH.XPD.CHEX.GD.ZS', under5Mortality: 'SH.DYN.MORT', renewableElectricity: 'EG.ELC.RNEW.ZS',
+  governmentDebt: 'GC.DOD.TOTL.GD.ZS', co2PerCapita: 'EN.GHG.CO2.PC.CE.AR5', forestArea: 'AG.LND.FRST.ZS'
+};
 const base = 'https://api.worldbank.org/v2/country/all/indicator';
 const byCode = new Map(globalDirectory.map((entry) => [entry.alpha3, entry]));
 

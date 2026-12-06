@@ -23,6 +23,10 @@ test('V2 catalog preserves the complete country spine and explicit missingness',
   assert.ok(getObservation('POL', 'population', '2025').value > 0);
   assert.equal(getIndicator('lifeExpectancy').worldBankCode, 'SP.DYN.LE00.IN');
   assert.ok(getObservation('POL', 'lifeExpectancy', '2024').value > 0);
+  assert.equal(getIndicator('laborParticipation').worldBankCode, 'SL.TLF.CACT.ZS');
+  assert.ok(getObservation('POL', 'laborParticipation', '2024').value > 0);
+  assert.ok(getObservation('POL', 'tradePercentGdp', '2024').value > 0);
+  assert.ok(getObservation('POL', 'co2PerCapita', '2024').value > 0);
   assert.equal(searchCountries('616')[0].code, 'POL');
   assert.deepEqual(listPeriods(), ['2020', '2021', '2022', '2023', '2024', '2025']);
   assert.equal(getHistory('POL', 'gdpGrowth').length, 6);

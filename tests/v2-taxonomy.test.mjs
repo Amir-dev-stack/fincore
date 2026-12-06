@@ -8,10 +8,10 @@ test('V2 taxonomy exposes the complete extensible domain spine and verified indi
   assert.equal(listDomains().length, 31);
   assert.equal(domainForIndicator('population').id, 'demography');
   assert.equal(domainForIndicator('gdpGrowth').id, 'macro');
-  assert.equal(indicatorsForDomain('demography', listIndicators()).length, 2);
+  assert.equal(indicatorsForDomain('demography', listIndicators()).length, 3);
   assert.equal(indicatorsForDomain('companies', listIndicators()).length, 0);
   const coverage = taxonomyCoverage('demography', {indicators: listIndicators(), countryCode: 'POL', period: '2024', getObservation});
-  assert.deepEqual(coverage.records.map((record) => record.available), [true, true]);
+  assert.deepEqual(coverage.records.map((record) => record.available), [true, true, true]);
   assert.equal(taxonomyCoverage('companies', {indicators: listIndicators()}).status, 'queued');
 });
 
@@ -23,7 +23,7 @@ test('V2 taxonomy connects source-backed regional evidence to foundation domains
   assert.equal(domainForIndicator('population').id, 'demography');
   const geography = taxonomyCoverage('generalGeography', {countryCode: 'POL', getEvidence: (id) => id === 'directoryClassification' ? {value: '616'} : {value: true}});
   assert.equal(geography.available, 3);
-  assert.equal(taxonomyCoverage('historicalData', {indicators: listIndicators(), countryCode: 'POL', period: '2024', getObservation}).available, 6);
+  assert.equal(taxonomyCoverage('historicalData', {indicators: listIndicators(), countryCode: 'POL', period: '2024', getObservation}).available, 15);
   const evidence = (id, regionId, period) => {
     if (id === 'regionalPopulation') return getRegionalObservation(regionId, period);
     if (id === 'tourismBeds') return getRegionalTourismObservation(regionId, 'bedPlacesPer1000', period);
