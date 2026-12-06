@@ -51,7 +51,7 @@ def check(url, browser_name, executable, screenshots):
         page.get_by_role("button", name="Text").click()
         expect(page.locator("#view-text-panel")).to_contain_text("Unemployment")
         page.locator("#period").select_option("2025")
-        page.get_by_role("button", name="Report").click()
+        page.get_by_role("button", name="Report", exact=True).click()
         expect(page.locator("#view-report-panel table")).to_be_visible()
         expect(page.locator("#view-report-panel")).to_contain_text("Investor evidence brief")
         page.locator("#compare-country").select_option("DEU")
