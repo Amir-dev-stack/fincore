@@ -21,7 +21,7 @@ def check(url, browser_name, executable, screenshots):
         response = page.goto(url)
         assert response is not None and response.ok
         try:
-        page.locator("#world-map path").nth(170).wait_for(state="attached")
+            page.locator("#world-map path").nth(170).wait_for(state="attached")
         except PlaywrightTimeoutError:
             print("V2 debug page errors:", errors)
             print("V2 debug map status:", page.locator("#map-status").text_content())
