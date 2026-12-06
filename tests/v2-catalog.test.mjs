@@ -93,6 +93,7 @@ test('V2 studio state is bounded, reorderable and exportable', () => {
   assert.equal(payload.geography.regionId, 'PL-PM');
   assert.equal(payload.widgets[0].order, 0);
   assert.equal(rendererStatus('line'), 'ready');
+  assert.equal(rendererStatus('area'), 'ready');
   assert.equal(rendererStatus('gauge'), 'ready');
   assert.equal(rendererStatus('multi-line'), 'ready');
   assert.equal(rendererStatus('scatter'), 'staged');

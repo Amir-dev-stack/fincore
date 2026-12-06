@@ -6,7 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
-const rendererIds = Object.freeze(['bar', 'gauge', 'line', 'multi-line', 'report', 'table']);
+const rendererIds = Object.freeze(['area', 'bar', 'gauge', 'line', 'multi-line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -76,6 +76,16 @@ function renderPreview(document, widget, preview, t) {
     series.forEach((entry, seriesIndex) => { const points = entry.history.map((observation, index) => typeof observation.value === 'number' ? `${20 + index * (380 / Math.max(entry.history.length - 1, 1))},${115 - ((observation.value - min) / range) * 90}` : '').filter(Boolean).join(' '); const line = svgNode(document, 'polyline'); line.setAttribute('points', points); line.setAttribute('class', `studio-series studio-series-${seriesIndex % 4}`); svg.append(line); });
     box.append(svg);
     const legend = node(document, 'ul'); legend.className = 'studio-preview-list'; for (const entry of series) legend.append(node(document, 'li', `${entry.label} · ${formatValue(entry.history.at(-1)?.value ?? null, preview.locale)}`)); box.append(legend); return box;
+  }
+  if (widget.visualizationId === 'area') {
+    const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
+    if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
+    const min = Math.min(...observations); const max = Math.max(...observations); const range = max - min || 1;
+    const svg = svgNode(document, 'svg'); svg.className.baseVal = 'studio-area'; svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId));
+    const points = (preview.history ?? []).map((entry, index) => typeof entry.value === 'number' ? `${20 + index * (380 / Math.max((preview.history.length - 1), 1))},${110 - ((entry.value - min) / range) * 90}` : '').filter(Boolean);
+    if (!points.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
+    const fill = svgNode(document, 'polygon'); fill.setAttribute('points', [`20,110`, ...points, `${20 + (points.length - 1) * (380 / Math.max((preview.history.length - 1), 1))},110`].join(' ')); fill.setAttribute('class', 'studio-area-fill'); svg.append(fill);
+    const line = svgNode(document, 'polyline'); line.setAttribute('points', points.join(' ')); line.setAttribute('class', 'studio-area-line'); svg.append(line); box.append(svg); return box;
   }
   const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
   if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
