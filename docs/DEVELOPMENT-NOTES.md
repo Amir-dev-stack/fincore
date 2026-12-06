@@ -6,8 +6,8 @@ Coordination: [GitHub issue #2](https://github.com/Amir-dev-stack/fincore/issues
 
 | ID | State | Item | Evidence / next action | Owner action |
 |---|---|---|---|---|
-| N01 | Resolved | Browser integration | Local Chrome and hosted Chromium, Firefox, and WebKit runs passed in GitHub Actions run 47570950203 | None |
-| N02 | Resolved | Public website | GitHub Pages is built from `main`; HTTPS demo returned 200 and the latest Pages build completed for commit `3151480` | None |
+| N01 | Resolved | Browser integration | Hosted acceptance [47639222394](https://github.com/Amir-dev-stack/fincore/actions/runs/47639222394) passed 19 Node tests plus Chromium, Firefox, and WebKit; the public smoke URL returned 200 | None |
+| N02 | Resolved | Public website | GitHub Pages deployment [47639221714](https://github.com/Amir-dev-stack/fincore/actions/runs/47639221714) passed for `9b4d232`; HTTPS demo returned 200 with the worldwide directory, public-data pulse, Ask FINCORE and EN/PL selector | None |
 | N03 | Resolved for review continuity | Persistent Codex execution | Codex automation `fincore-health-review` is active with a daily heartbeat; it checks tests, hosted acceptance, Pages status and the backlog without silently pushing changes. Saved FINCORE Cloud environment is ready/runnable with public `main` mounted. | No separate remote development run receipt is claimed; autonomous code changes still require a verified run and normal repository gates |
 
 These are historical pending checks, not confirmed current failures. Reconcile with current evidence before reporting.
