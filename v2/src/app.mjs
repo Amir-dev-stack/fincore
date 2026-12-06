@@ -75,7 +75,7 @@ function renderRankings() {
   const list = $('ranking-list'); if (!list) return;
   list.replaceChildren();
   const indicator = selectedIndicator(); const rows = rankCountries(indicator.id, state.period, {limit: 10});
-  if (!rows.length) { list.append(document.createElement('li')).textContent = t('ranking.empty'); return; }
+  if (!rows.length) { const empty = document.createElement('li'); empty.textContent = t('ranking.empty'); list.append(empty); return; }
   for (const [index, row] of rows.entries()) { const item = document.createElement('li'); item.className = row.country.code === state.selectedCode ? 'selected' : ''; item.setAttribute('aria-label', `${index + 1}. ${countryLabel(row.country)} · ${number(row.observation.value)}${indicator.unit}`); const rank = document.createElement('span'); rank.className = 'ranking-position'; rank.textContent = String(index + 1).padStart(2, '0'); const name = document.createElement('span'); name.className = 'ranking-name'; name.textContent = countryLabel(row.country); const value = document.createElement('strong'); value.className = 'ranking-value'; value.textContent = `${number(row.observation.value)}${indicator.unit}`; item.append(rank, name, value); list.append(item); }
 }
 
