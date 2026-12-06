@@ -16,7 +16,8 @@ export const indicatorDefinitions = Object.freeze([
   Object.freeze({id: 'inflation', labelKey: 'indicator.inflation', worldBankCode: 'FP.CPI.TOTL.ZG', unit: '%', frequency: 'annual', definition: 'Consumer price index, annual percentage change.', sourceId: 'worldBank', status: 'actual'}),
   Object.freeze({id: 'unemployment', labelKey: 'indicator.unemployment', worldBankCode: 'SL.UEM.TOTL.ZS', unit: '%', frequency: 'annual', definition: 'Unemployment, total percentage of total labor force, modeled ILO estimate.', sourceId: 'worldBank', status: 'actual'}),
   Object.freeze({id: 'gdpPerCapita', labelKey: 'indicator.gdpPerCapita', worldBankCode: 'NY.GDP.PCAP.CD', unit: ' USD / person', frequency: 'annual', definition: 'GDP per capita in current US dollars.', sourceId: 'worldBank', status: 'actual'}),
-  Object.freeze({id: 'population', labelKey: 'indicator.population', worldBankCode: 'SP.POP.TOTL', unit: ' persons', frequency: 'annual', definition: 'Total population, based on the de facto definition of population.', sourceId: 'worldBank', status: 'actual'})
+  Object.freeze({id: 'population', labelKey: 'indicator.population', worldBankCode: 'SP.POP.TOTL', unit: ' persons', frequency: 'annual', definition: 'Total population, based on the de facto definition of population.', sourceId: 'worldBank', status: 'actual'}),
+  Object.freeze({id: 'lifeExpectancy', labelKey: 'indicator.lifeExpectancy', worldBankCode: 'SP.DYN.LE00.IN', unit: ' years', frequency: 'annual', definition: 'Life expectancy at birth, total years.', sourceId: 'worldBank', status: 'actual'})
 ]);
 
 const definitionsById = new Map(indicatorDefinitions.map((definition) => [definition.id, definition]));

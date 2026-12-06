@@ -34,7 +34,7 @@ def check(url, browser_name, executable, screenshots):
         assert page.locator("#world-map path.unjoined[tabindex='0']").count() == 0
         expect(page.locator("#world-map path[aria-current='true']")).to_have_count(1)
         expect(page.locator("#profile h3")).to_have_text("Poland")
-        expect(page.locator("#profile")).to_contain_text("5 / 5")
+        expect(page.locator("#profile")).to_contain_text("5 / 6")
         page.locator("#search").fill("Poland")
         expect(page.locator("#country-results li")).to_have_count(1)
         page.get_by_role("button", name="Poland · POL").click()
@@ -59,6 +59,10 @@ def check(url, browser_name, executable, screenshots):
         assert page.locator("#world-map path[aria-label*='USD / person']").count() > 0
         page.locator("#indicator").select_option("population")
         assert page.locator("#world-map path[aria-label*='persons']").count() > 0
+        page.locator("#period").select_option("2024")
+        page.locator("#indicator").select_option("lifeExpectancy")
+        assert page.locator("#world-map path[aria-label*='years']").count() > 0
+        page.locator("#period").select_option("2025")
         page.locator("#indicator").select_option("unemployment")
         page.get_by_role("button", name="Report", exact=True).click()
         expect(page.locator("#view-report-panel table")).to_be_visible()
