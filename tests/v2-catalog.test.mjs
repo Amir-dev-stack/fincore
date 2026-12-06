@@ -38,9 +38,12 @@ test('V2 indicator metadata is source-linked and region gaps are not inferred', 
   assert.equal(getRegionalObservation('PL-PM', '2024').value, 2359493);
   assert.equal(getRegionalObservation('PL-GD', '2024').value, 488651);
   assert.equal(getRegionalTourismObservation('POL', 'nightsPer1000').value, 2599.6);
+  assert.equal(getRegionalTourismObservation('POL', 'nightsPer1000', '2023').value, 2461.6);
   assert.equal(getRegionalTourismObservation('PL-PM', 'nightsPer1000').value, 4625.1);
+  assert.equal(getRegionalTourismObservation('PL-PM', 'touristsPer1000', '2023').value, 1469.1);
   assert.equal(getRegionalTourismObservation('PL-GD', 'nightsPer1000').value, null);
-  assert.equal(sourceRegistry.gusTourism.period, '2024');
+  assert.equal(sourceRegistry.gusTourism.period, '2023–2024');
+  assert.ok(sourceRegistry.gusTourism.archiveUrl.includes('regiony_polski_2024.pdf'));
   assert.equal(getRegionalInfrastructureObservation('POL', 'passengerCarsPer1000').value, 612);
   assert.equal(getRegionalInfrastructureObservation('PL-PM', 'passengerCarsPer1000').value, 584);
   assert.equal(getRegionalInfrastructureObservation('PL-GD', 'passengerCarsPer1000').value, null);
