@@ -14,7 +14,7 @@ This matrix is the authoritative scope ledger for the owner-approved Global Inte
 | V2-G06 | Map / chart / table / text switcher and selected-country comparison | Same canonical records; missing values preserved | `v2/src/views.mjs` | View-state and comparison tests | Foundation |
 | V2-G07 | CSV/JSON export with source, units, dates and coverage | Canonical catalog records | `v2/src/export.mjs` | Export schema and formula-injection tests; hosted download smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
 | V2-G08 | EN/PL state-preserving language switch for V2 shell | Project locale catalog; source names remain canonical | `v2/src/i18n.mjs` | Locale/state tests and browser smoke [47654532403](https://github.com/Amir-dev-stack/fincore/actions/runs/47654532403) | Foundation verified |
-| V2-G09 | Expandable 31-domain taxonomy and selected-period source-backed rankings | `v2/src/taxonomy.mjs`; World Bank history records | `v2/src/app.mjs`, taxonomy tree and ranking panel | Taxonomy smoke [47671062966](https://github.com/Amir-dev-stack/fincore/actions/runs/47671062966); ranking smoke [47671610938](https://github.com/Amir-dev-stack/fincore/actions/runs/47671610938) | Foundation slice verified; queued domains remain explicit |
+| V2-G09 | Expandable 31-domain taxonomy and selected-period source-backed rankings | `v2/src/taxonomy.mjs`; World Bank history and Statistics Poland regional records | `v2/src/app.mjs`, taxonomy tree and ranking panel | Hosted smoke [47674649354](https://github.com/Amir-dev-stack/fincore/actions/runs/47674649354) verifies selected country/region/period coverage, taxonomy evidence and rankings | Foundation slice verified; queued domains remain explicit |
 
 ## GIE-01 indicator domains
 
@@ -42,16 +42,16 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | 18 Technology | Digital adoption, connectivity, R&D, patents and innovation | ITU, WIPO, national agencies | Queued |
 | 19 Education | Institutions, enrollment, attainment, graduates and spending | UNESCO, Eurostat, ministries | Queued |
 | 20 Health | Hospitals, workforce, outcomes, spending and access | WHO, OECD, ministries | Queued |
-| 21 Infrastructure | Roads, rail, ports, airports, utilities, internet | Official infrastructure agencies, GISCO | Queued |
-| 22 Tourism | Arrivals, receipts, destinations and accommodation | UN Tourism, Eurostat, national tourism offices | Queued |
+| 21 Infrastructure | Roads, rail, ports, airports, utilities, internet | Statistics Poland official 2024 transport table | Foundation slice: registered passenger cars per 1,000 residents for Poland and Pomorskie; Gdańsk remains unavailable; broader infrastructure queued |
+| 22 Tourism | Arrivals, receipts, destinations and accommodation | Statistics Poland official Regions of Poland 2024–2025 tables | Foundation slice: 2023–2024 bed places, nights spent and tourists accommodated per 1,000 residents for Poland and Pomorskie; Gdańsk remains unavailable; broader tourism queued |
 | 23 Consumer | Spending, retail, demand, purchasing power and e-commerce | National statistics, Eurostat | Queued |
 | 24 Living | Cost of living, food, transport, housing and quality of life | Official price/statistical sources | Queued |
 | 25 Public finance | Revenue, spending, budgets, deficit, debt and composition | IMF, finance ministries | Queued |
 | 26 Safety/risk | Crime, disasters, credit, currency, banking and governance indicators | Official agencies, World Bank, IMF | Queued |
 | 27 Environment | Climate, water, emissions, pollution, land and hazards | Environmental agencies, EEA, World Bank | Queued |
 | 28 Political/institutional | Institutions, governance, election dates and legal framework | Official government/election sources | Queued |
-| 29 Regional statistics | Country → region → city → lower unit where supported | GUS/BDL, Eurostat GISCO, national sources | Foundation: Poland population 2020–2025 at national/voivodeship/city; broader indicators queued |
-| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for six indicators; life expectancy is source-backed through 2024 for Poland and null in 2025; revisions/longer series queued |
+| 29 Regional statistics | Country → region → city → lower unit where supported | Statistics Poland BDL variable 745231, retrieved 2026-12-06 | Foundation: Poland population 2020–2025 at national/voivodeship/city is connected to the taxonomy and report; broader indicators queued |
+| 30 Historical data | Long series, revisions and methodology changes | World Bank country indicator API snapshot, retrieved 2026-12-06 | Foundation: 2020–2025 annual history for six indicators is taxonomy-visible and period-aware; life expectancy is source-backed through 2024 for Poland and null in 2025; revisions/longer series queued |
 | 31 Forecasts | Published projections with vintage, scenario and uncertainty | UN/World Bank/IMF and official forecasts | Queued |
 
 ## Expansion requirements and verification gates
