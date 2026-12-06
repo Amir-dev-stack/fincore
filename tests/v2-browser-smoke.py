@@ -88,6 +88,10 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#compare-country").select_option("DEU")
         page.get_by_role("button", name="Add peer").click()
         expect(page.locator("#comparison-list")).to_contain_text("Germany")
+        page.locator("#studio-add-select").select_option("donut")
+        page.locator("#studio-add").click()
+        expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 9 / 12")
+        expect(page.locator("#studio-panel .studio-donut")).to_have_count(1)
         with page.expect_download() as download:
             page.get_by_role("button", name="Export CSV").click()
         assert download.value.suggested_filename.endswith(".csv")

@@ -6,7 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
-const rendererIds = Object.freeze(['area', 'bar', 'gauge', 'line', 'multi-line', 'report', 'table']);
+const rendererIds = Object.freeze(['area', 'bar', 'donut', 'gauge', 'line', 'multi-line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -86,6 +86,17 @@ function renderPreview(document, widget, preview, t) {
     if (!points.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
     const fill = svgNode(document, 'polygon'); fill.setAttribute('points', [`20,110`, ...points, `${20 + (points.length - 1) * (380 / Math.max((preview.history.length - 1), 1))},110`].join(' ')); fill.setAttribute('class', 'studio-area-fill'); svg.append(fill);
     const line = svgNode(document, 'polyline'); line.setAttribute('points', points.join(' ')); line.setAttribute('class', 'studio-area-line'); svg.append(line); box.append(svg); return box;
+  }
+  if (widget.visualizationId === 'donut') {
+    const entries = (preview.comparison ?? []).filter((entry) => typeof entry.value === 'number' && entry.value > 0);
+    if (entries.length < 2) { box.append(node(document, 'small', t('status.noData'))); return box; }
+    const total = entries.reduce((sum, entry) => sum + entry.value, 0); const circumference = 2 * Math.PI * 42;
+    const svg = svgNode(document, 'svg'); svg.className.baseVal = 'studio-donut'; svg.setAttribute('viewBox', '0 0 420 150'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId));
+    const background = svgNode(document, 'circle'); background.setAttribute('cx', '70'); background.setAttribute('cy', '70'); background.setAttribute('r', '42'); background.setAttribute('class', 'studio-donut-background'); svg.append(background);
+    let offset = 0;
+    for (const [index, entry] of entries.entries()) { const segment = svgNode(document, 'circle'); const length = (entry.value / total) * circumference; segment.setAttribute('cx', '70'); segment.setAttribute('cy', '70'); segment.setAttribute('r', '42'); segment.setAttribute('class', `studio-donut-segment studio-series-${index % 4}`); segment.setAttribute('stroke-dasharray', `${length} ${circumference - length}`); segment.setAttribute('stroke-dashoffset', String(-offset)); segment.setAttribute('transform', 'rotate(-90 70 70)'); segment.setAttribute('aria-label', `${entry.label}: ${formatValue(entry.value, preview.locale)}`); svg.append(segment); offset += length; }
+    box.append(svg);
+    const legend = node(document, 'ul'); legend.className = 'studio-preview-list'; for (const entry of entries) legend.append(node(document, 'li', `${entry.label} · ${formatValue(entry.value, preview.locale)}`)); box.append(legend); return box;
   }
   const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
   if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
