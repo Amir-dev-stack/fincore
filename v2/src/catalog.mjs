@@ -69,3 +69,10 @@ export function getObservation(code, indicatorId, period = publicDataSnapshot.pe
 }
 export function getHistory(code, indicatorId) { return v2HistoryMetadata.periods.map((period) => getObservation(code, indicatorId, period)); }
 export function availableHistoryCount(indicatorId, period) { return v2History.filter((record) => record.indicator === indicatorId && record.period === String(period) && record.value !== null).length; }
+export function rankCountries(indicatorId, period = publicDataSnapshot.period, {limit = 10, direction = 'desc'} = {}) {
+  const definition = getIndicator(indicatorId); if (!definition) return [];
+  const rows = countryCatalog.map((country) => ({country, observation: getObservation(country.code, indicatorId, period)})).filter((row) => typeof row.observation?.value === 'number' && Number.isFinite(row.observation.value));
+  rows.sort((left, right) => direction === 'asc' ? left.observation.value - right.observation.value : right.observation.value - left.observation.value || left.country.name.localeCompare(right.country.name));
+  const boundedLimit = Math.max(1, Math.min(50, Number(limit) || 10));
+  return rows.slice(0, boundedLimit).map((row) => Object.freeze(row));
+}

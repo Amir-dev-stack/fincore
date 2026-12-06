@@ -1,4 +1,4 @@
-import {catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listIndicators, listPeriods, searchCountries, sourceRegistry} from './catalog.mjs';
+import {catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listIndicators, listPeriods, rankCountries, searchCountries, sourceRegistry} from './catalog.mjs';
 import {getRegionalHistory, getRegionalInfrastructureHistory, getRegionalObservation, getRegionalTourismHistory, listRegions, getRegionalSource} from './regions.mjs';
 import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
 import {renderChart, renderProfile, renderReport, renderTable, renderText} from './views.mjs';
@@ -28,7 +28,7 @@ function applyLocale() {
   document.title = t('page.title');
   for (const button of document.querySelectorAll('[data-locale]')) { button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)); }
   setText('brand-kicker', 'brand.kicker'); setText('brand-name', 'brand.name'); setText('brand-sub', 'brand.sub'); setText('hero-eyebrow', 'hero.eyebrow'); setText('hero-title', 'hero.title'); setText('hero-body', 'hero.body'); setText('hero-badge', 'hero.badge');
-  setText('explorer-heading', 'section.explorer'); setText('map-heading', 'section.map'); setText('profile-heading', 'section.profile'); setText('view-heading', 'section.view'); setText('compare-heading', 'section.compare'); setText('studio-heading', 'studio.title'); setText('source-heading', 'source.title'); setText('taxonomy-heading', 'taxonomy.title'); setText('taxonomy-intro', 'taxonomy.intro'); setText('notice-v2', 'notice.v2'); setText('notice-cfo', 'notice.cfo');
+  setText('explorer-heading', 'section.explorer'); setText('map-heading', 'section.map'); setText('profile-heading', 'section.profile'); setText('view-heading', 'section.view'); setText('compare-heading', 'section.compare'); setText('ranking-heading', 'ranking.title'); setText('ranking-intro', 'ranking.intro'); setText('studio-heading', 'studio.title'); setText('source-heading', 'source.title'); setText('taxonomy-heading', 'taxonomy.title'); setText('taxonomy-intro', 'taxonomy.intro'); setText('notice-v2', 'notice.v2'); setText('notice-cfo', 'notice.cfo');
   for (const link of document.querySelectorAll('[data-nav]')) link.textContent = t(`nav.${link.dataset.nav}`);
   const labels = {search: 'control.search', continent: 'control.continent', country: 'control.country', region: 'control.region', indicator: 'control.indicator', period: 'control.period'}; for (const [id, key] of Object.entries(labels)) { const label = document.querySelector(`label[for="${id}"]`); if (label) label.textContent = t(key); }
   setText('map-hint', 'view.mapHint'); setText('source-body', 'source.body'); setText('footer-source', 'footer.source'); setText('footer-rollback', 'footer.rollback');
@@ -71,6 +71,14 @@ function renderTaxonomy() {
   }
 }
 
+function renderRankings() {
+  const list = $('ranking-list'); if (!list) return;
+  list.replaceChildren();
+  const indicator = selectedIndicator(); const rows = rankCountries(indicator.id, state.period, {limit: 10});
+  if (!rows.length) { list.append(document.createElement('li')).textContent = t('ranking.empty'); return; }
+  for (const [index, row] of rows.entries()) { const item = document.createElement('li'); item.className = row.country.code === state.selectedCode ? 'selected' : ''; item.setAttribute('aria-label', `${index + 1}. ${countryLabel(row.country)} · ${number(row.observation.value)}${indicator.unit}`); const rank = document.createElement('span'); rank.className = 'ranking-position'; rank.textContent = String(index + 1).padStart(2, '0'); const name = document.createElement('span'); name.className = 'ranking-name'; name.textContent = countryLabel(row.country); const value = document.createElement('strong'); value.className = 'ranking-value'; value.textContent = `${number(row.observation.value)}${indicator.unit}`; item.append(rank, name, value); list.append(item); }
+}
+
 function renderProfileAndViews() {
   const country = selectedCountry(); const indicator = selectedIndicator(); const observation = getObservation(country.code, indicator.id, state.period); const region = selectedRegion(); const source = sourceRegistry[indicator.sourceId] ?? sourceRegistry.worldBank;
   const regionObservation = region.id === country.code ? observation : {value: null, period: state.period, frequency: indicator.frequency, status: 'unavailable', sourceId: region.sourceId};
@@ -88,6 +96,7 @@ function renderProfileAndViews() {
   $('selection-summary').textContent = t('status.selected', {name: countryLabel(country)});
   $('region-status').textContent = region.coverage === 'unavailable' || regionalObservation.value === null ? t('status.noData') : t('status.available');
   const comparisonList = $('comparison-list'); comparisonList.replaceChildren(); if (comparison.length === 1) comparisonList.append(document.createTextNode(t('comparison.empty'))); else for (const peer of comparison.slice(1)) { const row = document.createElement('li'); const peerObservation = getObservation(peer.code, indicator.id, state.period); row.textContent = `${countryLabel(peer)} · ${number(peerObservation.value)}${peerObservation.value === null ? '' : indicator.unit}`; const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'inline-button'; remove.textContent = t('comparison.remove'); remove.addEventListener('click', () => { state.comparisonCodes = state.comparisonCodes.filter((code) => code !== peer.code); render(); }); row.append(' ', remove); comparisonList.append(row); }
+  renderRankings();
 }
 
 function renderMap() {

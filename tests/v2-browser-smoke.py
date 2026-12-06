@@ -30,6 +30,8 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#result-count")).to_contain_text("248")
         expect(page.locator("#taxonomy-tree details")).to_have_count(31)
         expect(page.locator("#taxonomy-tree")).to_contain_text("Companies")
+        expect(page.locator("#ranking-heading")).to_have_text("Global ranking")
+        assert page.locator("#ranking-list li").count() > 0
         expect(page.locator("#world-map path")).to_have_count(177)
         expect(page.locator("#map-status")).to_contain_text("of 248")
         assert page.locator("#world-map path[role='button']").count() > 0

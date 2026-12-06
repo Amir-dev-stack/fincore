@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
+import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, rankCountries, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
 import {getRegionalInfrastructureObservation, getRegionalObservation, getRegionalSource, getRegionalTourismObservation, listRegions} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
 import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
@@ -29,6 +29,10 @@ test('V2 catalog preserves the complete country spine and explicit missingness',
   assert.equal(getObservation('POL', 'gdpGrowth', '2024').period, '2024');
   assert.equal(getObservation('POL', 'gdpPerCapita', '2025').unit, ' USD / person');
   assert.ok(availableHistoryCount('gdpGrowth', '2024') > 100);
+  const ranking = rankCountries('population', '2024', {limit: 5});
+  assert.equal(ranking.length, 5);
+  assert.ok(ranking.every((row) => row.observation.value > 0));
+  assert.ok(ranking[0].observation.value >= ranking.at(-1).observation.value);
 });
 
 test('V2 indicator metadata is source-linked and region gaps are not inferred', () => {
