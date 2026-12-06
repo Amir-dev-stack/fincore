@@ -92,6 +92,10 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#studio-add").click()
         expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 9 / 12")
         expect(page.locator("#studio-panel .studio-donut")).to_have_count(1)
+        page.locator("#studio-add-select").select_option("lollipop")
+        page.locator("#studio-add").click()
+        expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 10 / 12")
+        expect(page.locator("#studio-panel .studio-lollipop")).to_have_count(1)
         with page.expect_download() as download:
             page.get_by_role("button", name="Export CSV").click()
         assert download.value.suggested_filename.endswith(".csv")

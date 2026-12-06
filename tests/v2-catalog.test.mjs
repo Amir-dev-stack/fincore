@@ -95,6 +95,7 @@ test('V2 studio state is bounded, reorderable and exportable', () => {
   assert.equal(rendererStatus('line'), 'ready');
   assert.equal(rendererStatus('area'), 'ready');
   assert.equal(rendererStatus('donut'), 'ready');
+  assert.equal(rendererStatus('lollipop'), 'ready');
   assert.equal(rendererStatus('gauge'), 'ready');
   assert.equal(rendererStatus('multi-line'), 'ready');
   assert.equal(rendererStatus('scatter'), 'staged');

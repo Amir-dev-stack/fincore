@@ -21,3 +21,7 @@ details.capability-registry { margin-top: 1rem; padding: .7rem .8rem; border: 1p
 .studio-donut-background, .studio-donut-segment { fill: none; stroke-width: 24; }
 .studio-donut-background { stroke: #263b53; }
 .studio-donut-segment-0 { stroke: var(--accent); } .studio-donut-segment-1 { stroke: var(--accent-2); } .studio-donut-segment-2 { stroke: #9ea7ff; } .studio-donut-segment-3 { stroke: #ff7e8d; }
+.studio-lollipop { width: 100%; max-width: 26rem; height: 9rem; margin-top: .35rem; background: #0b1828; border-radius: 8px; }
+.studio-lollipop-baseline { stroke: #6b7e96; stroke-width: 1; stroke-dasharray: 3 3; }
+.studio-lollipop-stem { stroke: var(--accent); stroke-width: 2; }
+.studio-lollipop-dot { stroke: #0b1828; stroke-width: 1; }

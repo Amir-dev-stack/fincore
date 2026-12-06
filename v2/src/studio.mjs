@@ -6,7 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
-const rendererIds = Object.freeze(['area', 'bar', 'donut', 'gauge', 'line', 'multi-line', 'report', 'table']);
+const rendererIds = Object.freeze(['area', 'bar', 'donut', 'gauge', 'line', 'lollipop', 'multi-line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -97,6 +97,15 @@ function renderPreview(document, widget, preview, t) {
     for (const [index, entry] of entries.entries()) { const segment = svgNode(document, 'circle'); const length = (entry.value / total) * circumference; segment.setAttribute('cx', '70'); segment.setAttribute('cy', '70'); segment.setAttribute('r', '42'); segment.setAttribute('class', `studio-donut-segment studio-series-${index % 4}`); segment.setAttribute('stroke-dasharray', `${length} ${circumference - length}`); segment.setAttribute('stroke-dashoffset', String(-offset)); segment.setAttribute('transform', 'rotate(-90 70 70)'); segment.setAttribute('aria-label', `${entry.label}: ${formatValue(entry.value, preview.locale)}`); svg.append(segment); offset += length; }
     box.append(svg);
     const legend = node(document, 'ul'); legend.className = 'studio-preview-list'; for (const entry of entries) legend.append(node(document, 'li', `${entry.label} · ${formatValue(entry.value, preview.locale)}`)); box.append(legend); return box;
+  }
+  if (widget.visualizationId === 'lollipop') {
+    const entries = (preview.comparison ?? []).filter((entry) => typeof entry.value === 'number');
+    if (!entries.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
+    const min = Math.min(0, ...entries.map((entry) => entry.value)); const max = Math.max(0, ...entries.map((entry) => entry.value)); const range = max - min || 1;
+    const svg = svgNode(document, 'svg'); svg.className.baseVal = 'studio-lollipop'; svg.setAttribute('viewBox', '0 0 420 160'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId));
+    const baseline = svgNode(document, 'line'); const zeroX = 24 + ((0 - min) / range) * 320; baseline.setAttribute('x1', String(zeroX)); baseline.setAttribute('y1', '10'); baseline.setAttribute('x2', String(zeroX)); baseline.setAttribute('y2', String(20 + Math.max(entries.length - 1, 0) * 25)); baseline.setAttribute('class', 'studio-lollipop-baseline'); svg.append(baseline);
+    for (const [index, entry] of entries.entries()) { const y = 20 + index * 25; const x = 24 + ((entry.value - min) / range) * 320; const stem = svgNode(document, 'line'); stem.setAttribute('x1', String(zeroX)); stem.setAttribute('y1', String(y)); stem.setAttribute('x2', String(x)); stem.setAttribute('y2', String(y)); stem.setAttribute('class', 'studio-lollipop-stem'); svg.append(stem); const dot = svgNode(document, 'circle'); dot.setAttribute('cx', String(x)); dot.setAttribute('cy', String(y)); dot.setAttribute('r', '5'); dot.setAttribute('class', `studio-lollipop-dot studio-series-${index % 4}`); dot.setAttribute('aria-label', `${entry.label}: ${formatValue(entry.value, preview.locale)}`); svg.append(dot); }
+    box.append(svg); return box;
   }
   const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
   if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }
