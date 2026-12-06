@@ -43,13 +43,20 @@ def check(url, browser_name, executable, screenshots):
         expect(page.locator("#ask-answer-text")).to_contain_text("3.8%")
         expect(page.locator("#ask-evidence a")).to_have_count(1)
         expect(page.locator("#ask-model-badge")).to_contain_text("Local model")
-        closing_before_locale = page.locator("#close").text_content()
+        # Currency formatting is intentionally locale-sensitive; compare the
+        # semantic closing amount rather than the rendered symbol/grouping.
+        closing_before_locale = page.locator("#close").evaluate(
+            "(el) => el.textContent.replace(/[^0-9-]/g, '')"
+        )
         page.locator("#locale").select_option("pl")
         expect(page.locator("html")).to_have_attribute("lang", "pl")
         expect(page.locator("#ask-heading")).to_have_text("Zapytaj FINCORE")
         expect(page.locator("[data-i18n='metric.low']")).to_have_text("Najniższa tygodniowa gotówka")
         expect(page.locator("#budget-summary")).to_contain_text("Zysk operacyjny")
-        expect(page.locator("#close")).to_have_text(closing_before_locale)
+        closing_after_locale = page.locator("#close").evaluate(
+            "(el) => el.textContent.replace(/[^0-9-]/g, '')"
+        )
+        assert closing_after_locale == closing_before_locale
         page.locator("#locale").select_option("en")
         expect(page.locator("html")).to_have_attribute("lang", "en")
         page.locator("#collections").focus()
