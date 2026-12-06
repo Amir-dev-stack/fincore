@@ -5,7 +5,10 @@ function node(document, tag, text = '') { const element = document.createElement
 function textNode(document, text) { return document.createTextNode(String(text)); }
 function svgNode(document, tag) { return document.createElementNS(SVG_NS, tag); }
 function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
-function formatChange(start, latest, locale, unit = '') { if (typeof start !== 'number' || typeof latest !== 'number') return '—'; const delta = latest - start; const pct = start === 0 ? null : (delta / Math.abs(start)) * 100; return `${formatValue(delta, locale)}${unit}${pct === null ? '' : ` (${formatValue(pct, locale)}%)`}`; }
+function unitSuffix(unit = '') { const text = String(unit ?? ''); if (!text || text.startsWith(' ') || /^[%‰°]/.test(text)) return text; return ` ${text}`; }
+function metricValue(value, locale, unit = '') { return `${formatValue(value, locale)}${value === null || value === undefined ? '' : unitSuffix(unit)}`; }
+function historyUnit(history = []) { return history.find((observation) => observation?.unit)?.unit ?? ''; }
+function formatChange(start, latest, locale, unit = '') { if (typeof start !== 'number' || typeof latest !== 'number') return '—'; const delta = latest - start; const pct = start === 0 ? null : (delta / Math.abs(start)) * 100; return `${formatValue(delta, locale)}${unitSuffix(unit)}${pct === null ? '' : ` (${formatValue(pct, locale)}%)`}`; }
 
 export function renderProfile(container, {country, indicator, observation, region, regionalObservation, locale, t}) {
   container.replaceChildren();
@@ -41,7 +44,7 @@ export function renderChart(container, countries, indicator, locale, t, {period 
   const historyHeading = node(container.ownerDocument, 'h4', `${t('control.period')} · ${indicator.labelKey ? t(indicator.labelKey) : ''}`);
   const historyTable = node(container.ownerDocument, 'table'); historyTable.className = 'evidence-table history-table'; historyTable.append(node(container.ownerDocument, 'caption', `${t(indicator.labelKey)} · ${t('control.period')}`));
   const historyHead = node(container.ownerDocument, 'thead'); const historyRow = node(container.ownerDocument, 'tr'); for (const label of [t('control.period'), t(indicator.labelKey), t('profile.source')]) historyRow.append(node(container.ownerDocument, 'th', label)); historyHead.append(historyRow); historyTable.append(historyHead);
-  const historyBody = node(container.ownerDocument, 'tbody'); for (const observation of history) { const row = node(container.ownerDocument, 'tr'); for (const cell of [observation.period, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, observation.value === null ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell)); historyBody.append(row); } historyTable.append(historyBody); container.append(historyHeading, historyTable);
+  const historyBody = node(container.ownerDocument, 'tbody'); for (const observation of history) { const row = node(container.ownerDocument, 'tr'); for (const cell of [observation.period, metricValue(observation.value, locale, observation.unit ?? indicator.unit), observation.value === null ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell)); historyBody.append(row); } historyTable.append(historyBody); container.append(historyHeading, historyTable);
 }
 
 export function renderTable(container, countries, indicator, locale, t, {period = '2025', observationFor = (country) => country.observations[indicator.id]} = {}) {
@@ -76,26 +79,30 @@ export function renderReport(container, country, indicators, locale, t, {history
   const body = node(container.ownerDocument, 'tbody');
   for (const indicator of indicators) {
     const history = historyFor(indicator) ?? []; const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
-    for (const cell of [t(indicator.labelKey), `${formatValue(start, locale)}${start === null || start === undefined ? '' : indicator.unit}`, `${formatValue(latest, locale)}${latest === null || latest === undefined ? '' : indicator.unit}`, formatChange(start, latest, locale, indicator.unit), latest === null || latest === undefined ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell));
+    const unit = historyUnit(history) || indicator.unit;
+    for (const cell of [t(indicator.labelKey), metricValue(start, locale, unit), metricValue(latest, locale, unit), formatChange(start, latest, locale, unit), latest === null || latest === undefined ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
   }
   if (regionalHistory.length && regionalHistory.some((observation) => observation.value !== null)) {
     const start = regionalHistory[0]?.value; const latest = regionalHistory.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
-    for (const cell of [`${t('report.regional')} · ${t('regional.population')}`, formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland · BDL']) row.append(node(container.ownerDocument, 'td', cell));
+    const unit = historyUnit(regionalHistory);
+    for (const cell of [`${t('report.regional')} · ${t('regional.population')}`, metricValue(start, locale, unit), metricValue(latest, locale, unit), formatChange(start, latest, locale, unit), 'Statistics Poland · BDL']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
   }
   const tourismLabels = {bedPlacesPer1000: 'regional.tourismBeds', nightsPer1000: 'regional.tourismNights', touristsPer1000: 'regional.tourismTourists'};
   for (const [metric, labelKey] of Object.entries(tourismLabels)) {
     const history = tourism[metric] ?? []; if (!history.some((observation) => observation.value !== null)) continue;
     const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
-    for (const cell of [t(labelKey), formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
+    const unit = historyUnit(history);
+    for (const cell of [t(labelKey), metricValue(start, locale, unit), metricValue(latest, locale, unit), formatChange(start, latest, locale, unit), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
   }
   const infrastructureLabels = {passengerCarsPer1000: 'regional.carsPer1000'};
   for (const [metric, labelKey] of Object.entries(infrastructureLabels)) {
     const history = infrastructure[metric] ?? []; if (!history.some((observation) => observation.value !== null)) continue;
     const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
-    for (const cell of [t(labelKey), formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
+    const unit = historyUnit(history);
+    for (const cell of [t(labelKey), metricValue(start, locale, unit), metricValue(latest, locale, unit), formatChange(start, latest, locale, unit), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
   }
   table.append(body);
