@@ -23,20 +23,24 @@ export function renderProfile(container, {country, indicator, observation, regio
   container.append(value);
 }
 
-export function renderChart(container, countries, indicator, locale, t) {
+export function renderChart(container, countries, indicator, locale, t, {period = '2025', observations = (country) => country.observations[indicator.id], history = []} = {}) {
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
-  const hint = node(container.ownerDocument, 'p', t('view.chartHint')); hint.className = 'muted';
+  const hint = node(container.ownerDocument, 'p', `${t('view.chartHint')} · ${period}`); hint.className = 'muted';
   const svg = svgNode(container.ownerDocument, 'svg'); svg.setAttribute('viewBox', '0 0 720 300'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', t(indicator.labelKey));
-  const values = countries.map((country) => ({country, value: country.observations[indicator.id]?.value}));
+  const values = countries.map((country) => ({country, value: observations(country)?.value}));
   const available = values.filter((entry) => entry.value !== null && entry.value !== undefined);
   const min = Math.min(0, ...available.map((entry) => entry.value)); const max = Math.max(1, ...available.map((entry) => entry.value)); const range = max - min || 1;
   const axis = svgNode(container.ownerDocument, 'line'); axis.setAttribute('x1', '40'); axis.setAttribute('y1', '250'); axis.setAttribute('x2', '700'); axis.setAttribute('y2', '250'); axis.setAttribute('class', 'chart-axis'); svg.append(axis);
   values.forEach((entry, index) => { const x = 70 + index * Math.max(48, 600 / Math.max(values.length, 1)); const value = entry.value; const bar = svgNode(container.ownerDocument, 'rect'); const height = value === null || value === undefined ? 0 : Math.max(2, ((value - min) / range) * 180); bar.setAttribute('x', String(x)); bar.setAttribute('y', String(245 - height)); bar.setAttribute('width', '30'); bar.setAttribute('height', String(height)); bar.setAttribute('class', value === null || value === undefined ? 'bar missing' : 'bar'); bar.setAttribute('tabindex', '0'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${entry.country.names[locale] ?? entry.country.name}: ${formatValue(value, locale)}${value === null || value === undefined ? '' : indicator.unit}`); const title = svgNode(container.ownerDocument, 'title'); title.textContent = bar.getAttribute('aria-label'); bar.append(title); svg.append(bar); const label = svgNode(container.ownerDocument, 'text'); label.setAttribute('x', String(x + 15)); label.setAttribute('y', '272'); label.setAttribute('text-anchor', 'middle'); label.setAttribute('class', 'chart-label'); label.textContent = entry.country.code; svg.append(label); });
   container.append(heading, hint, svg);
+  const historyHeading = node(container.ownerDocument, 'h4', `${t('control.period')} · ${indicator.labelKey ? t(indicator.labelKey) : ''}`);
+  const historyTable = node(container.ownerDocument, 'table'); historyTable.className = 'evidence-table history-table';
+  const historyHead = node(container.ownerDocument, 'thead'); const historyRow = node(container.ownerDocument, 'tr'); for (const label of [t('control.period'), t(indicator.labelKey), t('profile.source')]) historyRow.append(node(container.ownerDocument, 'th', label)); historyHead.append(historyRow); historyTable.append(historyHead);
+  const historyBody = node(container.ownerDocument, 'tbody'); for (const observation of history) { const row = node(container.ownerDocument, 'tr'); for (const cell of [observation.period, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, observation.value === null ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell)); historyBody.append(row); } historyTable.append(historyBody); container.append(historyHeading, historyTable);
 }
 
-export function renderTable(container, countries, indicator, locale, t) {
+export function renderTable(container, countries, indicator, locale, t, {period = '2025', observationFor = (country) => country.observations[indicator.id]} = {}) {
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t(indicator.labelKey));
   const hint = node(container.ownerDocument, 'p', t('view.tableHint')); hint.className = 'muted';
@@ -45,7 +49,7 @@ export function renderTable(container, countries, indicator, locale, t) {
   for (const label of [t('profile.country'), 'ISO3', 'M49', t(indicator.labelKey), t('control.period'), t('profile.source')]) header.append(node(container.ownerDocument, 'th', label));
   thead.append(header); table.append(thead);
   const body = node(container.ownerDocument, 'tbody');
-  for (const country of countries) { const observation = country.observations[indicator.id]; const row = node(container.ownerDocument, 'tr'); const cells = [country.names[locale] ?? country.name, country.code, country.m49, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, observation.period, observation.value === null ? t('status.noData') : 'World Bank']; for (const cell of cells) row.append(node(container.ownerDocument, 'td', cell)); body.append(row); }
+  for (const country of countries) { const observation = observationFor(country); const row = node(container.ownerDocument, 'tr'); const cells = [country.names[locale] ?? country.name, country.code, country.m49, `${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`, period, observation.value === null ? t('status.noData') : 'World Bank']; for (const cell of cells) row.append(node(container.ownerDocument, 'td', cell)); body.append(row); }
   table.append(body); container.append(heading, hint, table);
 }
 

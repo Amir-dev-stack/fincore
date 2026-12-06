@@ -11,7 +11,7 @@ The queue follows the owner-approved dependency order. Each ticket is deliberate
 | V2-P0-05 | P0 | EN/PL V2 shell, responsive layout, export of selected sourced records | Locale/state/export tests and cross-browser smoke | In progress — foundation shell and CSV/JSON verified; full report exports queued |
 | V2-P0-06 | P0 | V2 security review, source/license record, no-network runtime check and deployment preview | Security checklist receipt; no production Pages deploy before gate | Queued |
 | V2-P1-01 | P1 | GUS/BDL Poland regional adapter for Pomorskie and Gdańsk where licensed observations exist | Retrieved snapshot, coverage and freshness tests | Queued |
-| V2-P1-02 | P1 | Time series and comparison controls for World Bank macro indicators | Comparable period/unit tests and chart/table/export evidence | Queued |
+| V2-P1-02 | P1 | Time series and comparison controls for World Bank macro indicators | Comparable period/unit tests and chart/table/export evidence | In progress — official 2020–2025 history asset and period/history table implemented; hosted browser receipt pending |
 | V2-P1-03 | P1 | Investor report table with source appendix and CSV/JSON export | Reproducible report and formula-injection test | Queued |
 | V2-P1-04 | P1 | Tourism and infrastructure source adapters with explicit gaps | Poland tourism acceptance path and source review | Queued |
 | V2-P2-01 | P2 | Company/startup/wealth directories from permitted official disclosures | Entity provenance and no-fabrication tests | Queued |

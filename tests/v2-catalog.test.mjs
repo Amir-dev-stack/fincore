@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {catalogMetadata, getCountry, getIndicator, listContinents, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
+import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
 import {listRegions, getRegionalSource} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
 import {recordsToCsv, reportPayload} from '../v2/src/export.mjs';
@@ -15,6 +15,10 @@ test('V2 catalog preserves the complete country spine and explicit missingness',
   assert.equal(poland.observations.gdpGrowth.period, '2025');
   assert.equal(getCountry('ALA').observations.gdpGrowth.value, null);
   assert.equal(searchCountries('616')[0].code, 'POL');
+  assert.deepEqual(listPeriods(), ['2020', '2021', '2022', '2023', '2024', '2025']);
+  assert.equal(getHistory('POL', 'gdpGrowth').length, 6);
+  assert.equal(getObservation('POL', 'gdpGrowth', '2024').period, '2024');
+  assert.ok(availableHistoryCount('gdpGrowth', '2024') > 100);
 });
 
 test('V2 indicator metadata is source-linked and region gaps are not inferred', () => {

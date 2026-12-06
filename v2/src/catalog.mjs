@@ -1,5 +1,6 @@
 import {globalDirectory, globalDirectoryMetadata} from '../../global-directory.mjs';
 import {publicDataSnapshot} from '../../public-data.mjs';
+import {v2History, v2HistoryMetadata} from '../data/world-bank-history.mjs';
 
 export const sourceRegistry = Object.freeze({
   unM49: Object.freeze({id: 'un-m49', provider: 'United Nations Statistics Division', title: 'UN M49 country and area baseline', url: globalDirectoryMetadata.sourceUrl, retrievedAt: globalDirectoryMetadata.retrievedAt, license: 'Official public statistical classification; retain source attribution'}),
@@ -16,6 +17,7 @@ export const indicatorDefinitions = Object.freeze([
 
 const definitionsById = new Map(indicatorDefinitions.map((definition) => [definition.id, definition]));
 const worldBankByCode = new Map(publicDataSnapshot.records.map((record) => [record.code, record]));
+const historyByKey = new Map(v2History.map((record) => [`${record.code}:${record.period}:${record.indicator}`, record]));
 const localNames = Object.freeze({POL: Object.freeze({en: 'Poland', pl: 'Polska'}), DEU: Object.freeze({en: 'Germany', pl: 'Niemcy'}), FRA: Object.freeze({en: 'France', pl: 'Francja'}), USA: Object.freeze({en: 'United States', pl: 'Stany Zjednoczone'}), AZE: Object.freeze({en: 'Azerbaijan', pl: 'Azerbejdżan'})});
 
 function makeObservation(record, definition) {
@@ -42,7 +44,7 @@ export const countryCatalog = Object.freeze(globalDirectory.map((entry) => {
 }));
 
 const byCode = new Map(countryCatalog.map((country) => [country.code, country]));
-export const catalogMetadata = Object.freeze({countryCount: countryCatalog.length, observationPeriod: publicDataSnapshot.period, retrievedAt: publicDataSnapshot.retrievedAt, directoryProvider: globalDirectoryMetadata.provider, directorySource: globalDirectoryMetadata.sourceUrl});
+export const catalogMetadata = Object.freeze({countryCount: countryCatalog.length, observationPeriod: publicDataSnapshot.period, historyPeriods: v2HistoryMetadata.periods, historyRetrievedAt: v2HistoryMetadata.retrievedAt, retrievedAt: publicDataSnapshot.retrievedAt, directoryProvider: globalDirectoryMetadata.provider, directorySource: globalDirectoryMetadata.sourceUrl});
 export function getCountry(code) { return byCode.get(String(code || '').toUpperCase()) ?? null; }
 export function getIndicator(id) { return definitionsById.get(id) ?? null; }
 export function searchCountries(query = '', continent = '') {
@@ -52,3 +54,12 @@ export function searchCountries(query = '', continent = '') {
 export function listContinents() { return [...new Set(countryCatalog.map((country) => country.continent))].filter(Boolean).sort((a, b) => a.localeCompare(b)); }
 export function listIndicators() { return indicatorDefinitions; }
 export function availableObservationCount(indicatorId) { return countryCatalog.filter((country) => country.observations[indicatorId]?.value !== null).length; }
+export function listPeriods() { return v2HistoryMetadata.periods; }
+export function getObservation(code, indicatorId, period = publicDataSnapshot.period) {
+  const country = getCountry(code); const definition = getIndicator(indicatorId); if (!country || !definition) return null;
+  if (String(period) === publicDataSnapshot.period) return country.observations[indicatorId];
+  const record = historyByKey.get(`${country.code}:${period}:${indicatorId}`); const value = record?.value ?? null;
+  return Object.freeze({value: typeof value === 'number' && Number.isFinite(value) ? value : null, unit: definition.unit, period: String(period), frequency: definition.frequency, status: value === null ? 'unavailable' : definition.status, sourceId: definition.sourceId});
+}
+export function getHistory(code, indicatorId) { return v2HistoryMetadata.periods.map((period) => getObservation(code, indicatorId, period)); }
+export function availableHistoryCount(indicatorId, period) { return v2History.filter((record) => record.indicator === indicatorId && record.period === String(period) && record.value !== null).length; }
