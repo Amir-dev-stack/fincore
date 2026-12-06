@@ -70,7 +70,7 @@ function renderProfileAndViews() {
 
 function renderMap() {
   if (!state.geometry) { $('map-status').textContent = 'Loading geometry…'; return; }
-  const summary = renderWorldMap($('world-map'), state.geometry, searchCountries('', ''), {selectedCode: state.selectedCode, indicatorId: state.selectedIndicator, locale: state.locale, onSelect: (code) => { if (getCountry(code)) { state.selectedCode = code; state.selectedRegionId = code; renderControls(); render(); } }});
+  const summary = renderWorldMap($('world-map'), state.geometry, searchCountries('', ''), {selectedCode: state.selectedCode, indicatorId: state.selectedIndicator, period: state.period, getObservation, locale: state.locale, onSelect: (code) => { if (getCountry(code)) { state.selectedCode = code; state.selectedRegionId = code; renderControls(); render(); } }});
   $('map-status').textContent = t('status.map', {matched: summary.matched, total: summary.total}); setMapZoom($('world-map'), state.mapZoom);
 }
 

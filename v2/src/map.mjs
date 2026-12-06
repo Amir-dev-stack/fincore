@@ -25,7 +25,7 @@ export function mapViewBox(zoom = 1) {
   return `${(WORLD.width - width) / 2} ${(WORLD.height - height) / 2} ${width} ${height}`;
 }
 
-export function renderWorldMap(svg, geojson, countries, {selectedCode, indicatorId, locale, onSelect}) {
+export function renderWorldMap(svg, geojson, countries, {selectedCode, indicatorId, period, getObservation, locale, onSelect}) {
   svg.replaceChildren();
   svg.setAttribute('viewBox', mapViewBox(1));
   svg.setAttribute('role', 'group');
@@ -41,10 +41,11 @@ export function renderWorldMap(svg, geojson, countries, {selectedCode, indicator
     path.dataset.code = code;
     if (country) { path.setAttribute('tabindex', '0'); path.setAttribute('role', 'button'); }
     path.setAttribute('class', `country-shape${code === selectedCode ? ' selected' : ''}${country ? '' : ' unjoined'}`);
-    const value = country?.observations[indicatorId]?.value;
+    const observation = country ? (getObservation ? getObservation(code, indicatorId, period) : country.observations[indicatorId]) : null;
+    const value = observation?.value;
     path.classList.add(value === null || value === undefined ? 'missing' : value < 0 ? 'negative' : 'available');
     const title = svg.ownerDocument.createElementNS(SVG_NS, 'title');
-    const unit = country?.observations[indicatorId]?.unit ?? '';
+    const unit = observation?.unit ?? '';
     title.textContent = country ? `${country.names[locale] ?? country.name} · ${value === null || value === undefined ? (locale === 'pl' ? 'brak danych' : 'unavailable') : `${value.toFixed(2)}${unit}`}` : `${feature.properties.NAME} · ${locale === 'pl' ? 'brak dopasowania w katalogu' : 'not joined to the catalog'}`;
     path.append(title);
     if (country) {
