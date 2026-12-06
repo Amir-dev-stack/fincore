@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
 import {getRegionalObservation, getRegionalSource, listRegions} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
-import {recordsToCsv, reportPayload} from '../v2/src/export.mjs';
+import {investorReportPayload, recordsToCsv, reportPayload} from '../v2/src/export.mjs';
 
 test('V2 catalog preserves the complete country spine and explicit missingness', () => {
   assert.equal(catalogMetadata.countryCount, 248);
@@ -44,4 +44,7 @@ test('V2 map and exports have deterministic, accessible-safe boundaries', async 
   assert.equal(payload.schema, 'fincore-v2-country-evidence-v1');
   assert.equal(payload.geography.iso3, 'POL');
   assert.equal(payload.regionalEvidence.observation.value, 2359493);
+  const report = investorReportPayload({country: getCountry('POL'), indicators: [getIndicator('gdpGrowth')], periods: ['2020', '2025'], rows: [{indicator: 'gdpGrowth', observations: []}], sources: [sourceRegistry.worldBank], locale: 'en'});
+  assert.equal(report.schema, 'fincore-v2-investor-report-v1');
+  assert.equal(report.geography.iso3, 'POL');
 });

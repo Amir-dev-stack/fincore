@@ -51,6 +51,9 @@ def check(url, browser_name, executable, screenshots):
         page.get_by_role("button", name="Text").click()
         expect(page.locator("#view-text-panel")).to_contain_text("Unemployment")
         page.locator("#period").select_option("2025")
+        page.get_by_role("button", name="Report").click()
+        expect(page.locator("#view-report-panel table")).to_be_visible()
+        expect(page.locator("#view-report-panel")).to_contain_text("Investor evidence brief")
         page.locator("#compare-country").select_option("DEU")
         page.get_by_role("button", name="Add peer").click()
         expect(page.locator("#comparison-list")).to_contain_text("Germany")
@@ -60,6 +63,9 @@ def check(url, browser_name, executable, screenshots):
         with page.expect_download() as download:
             page.get_by_role("button", name="Export JSON").click()
         assert download.value.suggested_filename.endswith(".json")
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Export report JSON").click()
+        assert download.value.suggested_filename.endswith("investor-report.json")
         page.locator("#locale-pl").click()
         expect(page.locator("html")).to_have_attribute("lang", "pl")
         expect(page.locator("#hero-title")).to_have_text("Zobacz sygnały kryjące się za krajem.")

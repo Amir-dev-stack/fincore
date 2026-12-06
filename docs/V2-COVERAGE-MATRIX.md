@@ -62,7 +62,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 | GIE-11–15 | Lawful aggregate dark-economy, hidden-risk, environmental/geopolitical layers and integrity status | Queued; primary-source and privacy review required |
 | GIE-16–19 | Separate traveler guide, arrival/transport/money/scam/attraction/itinerary workflows | Queued; official travel sources and freshness policy required |
 | GIE-20–29 | Living, work, study, shopping, projects, benefits, culture, comparison, updates and purpose-first navigation | Queued; source registry and time-sensitive acceptance required |
-| GIE-30–34 | 38 named visualization types, interaction/export engine, reports and dashboard studio | Queued; capability registry must reject invalid chart/data combinations |
+| GIE-30–34 | 38 named visualization types, interaction/export engine, reports and dashboard studio | Foundation slice: report table/source appendix/JSON export; full chart registry and studio remain queued |
 
 ## Release truth
 

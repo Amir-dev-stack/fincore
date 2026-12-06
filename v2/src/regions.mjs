@@ -3,7 +3,7 @@ import {v2Population, v2PopulationMetadata} from '../data/gus-bdl-population.mjs
 
 export const regionalEntities = Object.freeze({
   POL: Object.freeze([
-    Object.freeze({id: 'POL', level: 'country', parent: null, labelKey: 'region.poland', sourceId: 'unM49', coverage: 'available'}),
+    Object.freeze({id: 'POL', level: 'country', parent: null, labelKey: 'region.poland', sourceId: 'gusBdl', bdlId: '000000000000', coverage: 'available'}),
     Object.freeze({id: 'PL-PM', level: 'region', parent: 'POL', labelKey: 'region.pomorskie', sourceId: 'gusBdl', bdlId: '042200000000', coverage: 'available'}),
     Object.freeze({id: 'PL-GD', level: 'city', parent: 'PL-PM', labelKey: 'region.gdansk', sourceId: 'gusBdl', bdlId: '042214361011', coverage: 'available'})
   ])

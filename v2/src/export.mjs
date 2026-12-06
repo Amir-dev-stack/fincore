@@ -12,6 +12,9 @@ export function reportPayload({country, indicator, observation, source, locale, 
   if (regionalEvidence) payload.regionalEvidence = {metric: 'population', unit: regionalEvidence.unit, observation: regionalEvidence, source: regionalSource};
   return payload;
 }
+export function investorReportPayload({country, indicators, periods, rows, sources, locale, regionId = 'POL'}) {
+  return {schema: 'fincore-v2-investor-report-v1', generatedAt: new Date().toISOString(), locale, geography: {id: country.id, name: country.names[locale] ?? country.name, iso3: country.code, m49: country.m49, regionId}, periods, indicators: indicators.map((indicator) => ({id: indicator.id, labelKey: indicator.labelKey, unit: indicator.unit, frequency: indicator.frequency, definition: indicator.definition})), rows, sources};
+}
 export function downloadText(document, filename, text, type) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], {type}));

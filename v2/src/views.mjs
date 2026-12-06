@@ -3,6 +3,7 @@ function node(document, tag, text = '') { const element = document.createElement
 function textNode(document, text) { return document.createTextNode(String(text)); }
 function svgNode(document, tag) { return document.createElementNS(SVG_NS, tag); }
 function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
+function formatChange(start, latest, locale, unit = '') { if (typeof start !== 'number' || typeof latest !== 'number') return '—'; const delta = latest - start; const pct = start === 0 ? null : (delta / Math.abs(start)) * 100; return `${formatValue(delta, locale)}${unit}${pct === null ? '' : ` (${formatValue(pct, locale)}%)`}`; }
 
 export function renderProfile(container, {country, indicator, observation, region, regionalObservation, locale, t}) {
   container.replaceChildren();
@@ -62,4 +63,28 @@ export function renderText(container, country, indicator, observation, source, l
   const definition = node(container.ownerDocument, 'p', indicator.definition); definition.className = 'muted';
   const sourceLine = node(container.ownerDocument, 'p'); sourceLine.className = 'source-line'; sourceLine.append(textNode(container.ownerDocument, source.title + ' · ')); const link = node(container.ownerDocument, 'a', t('source.open')); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(link);
   container.append(heading, intro, evidence, definition, sourceLine);
+}
+
+export function renderReport(container, country, indicators, locale, t, {historyFor, regionalHistory = [], sources = [], regionLabel = ''} = {}) {
+  container.replaceChildren();
+  const heading = node(container.ownerDocument, 'h3', t('report.title'));
+  const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${t('report.actual')}`); intro.className = 'muted';
+  const table = node(container.ownerDocument, 'table'); table.className = 'evidence-table report-table';
+  const head = node(container.ownerDocument, 'thead'); const headRow = node(container.ownerDocument, 'tr'); for (const label of [t('report.metric'), t('report.start'), t('report.latest'), t('report.change'), t('profile.source')]) headRow.append(node(container.ownerDocument, 'th', label)); head.append(headRow); table.append(head);
+  const body = node(container.ownerDocument, 'tbody');
+  for (const indicator of indicators) {
+    const history = historyFor(indicator) ?? []; const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
+    for (const cell of [t(indicator.labelKey), `${formatValue(start, locale)}${start === null || start === undefined ? '' : indicator.unit}`, `${formatValue(latest, locale)}${latest === null || latest === undefined ? '' : indicator.unit}`, formatChange(start, latest, locale, indicator.unit), latest === null || latest === undefined ? t('status.noData') : 'World Bank']) row.append(node(container.ownerDocument, 'td', cell));
+    body.append(row);
+  }
+  if (regionalHistory.length && regionalHistory.some((observation) => observation.value !== null)) {
+    const start = regionalHistory[0]?.value; const latest = regionalHistory.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
+    for (const cell of [`${t('report.regional')} · ${t('regional.population')}`, formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland · BDL']) row.append(node(container.ownerDocument, 'td', cell));
+    body.append(row);
+  }
+  table.append(body);
+  const appendixHeading = node(container.ownerDocument, 'h4', t('report.sourceAppendix')); const appendix = node(container.ownerDocument, 'ul'); appendix.className = 'source-appendix';
+  for (const source of sources.filter(Boolean)) { const item = node(container.ownerDocument, 'li'); const link = node(container.ownerDocument, 'a', source.title); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; item.append(link, textNode(container.ownerDocument, ` · ${source.provider} · ${source.period ?? source.retrievedAt ?? ''}`)); appendix.append(item); }
+  const note = node(container.ownerDocument, 'p', `${t('report.coverageNote')}: ${t('status.noData')}`); note.className = 'muted';
+  container.append(heading, intro, table, appendixHeading, appendix, note);
 }
