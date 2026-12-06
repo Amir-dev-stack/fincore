@@ -68,7 +68,7 @@ function renderTaxonomy() {
     const summary = document.createElement('summary'); summary.textContent = domain.label[state.locale] ?? domain.label.en;
     const badge = document.createElement('span'); badge.className = `taxonomy-status ${domain.status}`; badge.textContent = t(`taxonomy.${domain.status}`); summary.append(' ', badge); details.append(summary);
     const regionId = selectedRegion().id;
-    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: regionId, period: state.period, getObservation, getEvidence: taxonomyEvidence});
+    const coverage = taxonomyCoverage(domain.id, {indicators, countryCode: state.selectedCode, period: state.period, getObservation, getEvidence: (evidenceId, _countryCode, period) => taxonomyEvidence(evidenceId, regionId, period)});
     const status = document.createElement('p'); status.className = 'taxonomy-coverage'; status.textContent = coverage.total ? t(domain.evidenceIds.length ? 'taxonomy.recordsAvailable' : 'taxonomy.available', {available: coverage.available, total: coverage.total}) : t(`taxonomy.${domain.status}`); details.append(status);
     const domainIndicators = indicatorsForDomain(domain.id, indicators);
     if (domainIndicators.length) {
