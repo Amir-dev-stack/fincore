@@ -57,7 +57,7 @@ The domain rows below are the required expandable taxonomy. A domain is only pro
 
 | Scope | Required modules | State / next evidence |
 | --- | --- | --- |
-| GIE-01.T | Tourism investor intelligence, regional revenue or explicit unavailable, visitor/overnight proxy separation | Queued; add tourism source snapshot and Poland acceptance |
+| GIE-01.T | Tourism investor intelligence, regional revenue or explicit unavailable, visitor/overnight proxy separation | Foundation slice: official Statistics Poland 2024 bed places, nights spent and tourists accommodated per 1,000 residents for Poland and Pomorskie; Gdańsk remains unavailable; broader tourism and infrastructure adapters queued |
 | GIE-05–10 | Sector intelligence, money flows, cross-sector research, hotspots, company directory and unified research architecture | Queued; source adapters and canonical entity schemas required |
 | GIE-11–15 | Lawful aggregate dark-economy, hidden-risk, environmental/geopolitical layers and integrity status | Queued; primary-source and privacy review required |
 | GIE-16–19 | Separate traveler guide, arrival/transport/money/scam/attraction/itinerary workflows | Queued; official travel sources and freshness policy required |

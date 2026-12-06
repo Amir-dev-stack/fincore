@@ -1,5 +1,6 @@
 import {sourceRegistry} from './catalog.mjs';
 import {v2Population, v2PopulationMetadata} from '../data/gus-bdl-population.mjs';
+import {v2Tourism, v2TourismMetadata} from '../data/gus-bdl-tourism.mjs';
 
 export const regionalEntities = Object.freeze({
   POL: Object.freeze([
@@ -17,3 +18,8 @@ export function getRegionalObservation(regionId, period = '2025') {
   return Object.freeze({value: record?.value ?? null, unit: v2PopulationMetadata.variable.unit, period: String(period), frequency: v2PopulationMetadata.variable.frequency, status: record?.value === null || record?.value === undefined ? 'unavailable' : 'actual', sourceId: 'gusBdl', variableId: v2PopulationMetadata.variable.id, attributeId: record?.attributeId ?? null});
 }
 export function getRegionalHistory(regionId) { return v2PopulationMetadata.periods.map((period) => getRegionalObservation(regionId, period)); }
+export function getRegionalTourismObservation(regionId, metric, period = '2024') {
+  const definition = v2TourismMetadata.metrics[metric]; const record = v2Tourism.find((entry) => entry.regionId === regionId && entry.metric === metric && entry.period === String(period));
+  return Object.freeze({value: record?.value ?? null, unit: definition?.unit ?? '', period: String(period), status: record?.value === null || record?.value === undefined ? 'unavailable' : 'actual', sourceId: 'gusTourism', metric});
+}
+export function getRegionalTourismHistory(regionId, metric) { return v2TourismMetadata.periods.map((period) => getRegionalTourismObservation(regionId, metric, period)); }

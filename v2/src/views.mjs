@@ -65,7 +65,7 @@ export function renderText(container, country, indicator, observation, source, l
   container.append(heading, intro, evidence, definition, sourceLine);
 }
 
-export function renderReport(container, country, indicators, locale, t, {historyFor, regionalHistory = [], sources = [], regionLabel = ''} = {}) {
+export function renderReport(container, country, indicators, locale, t, {historyFor, regionalHistory = [], tourism = {}, sources = [], regionLabel = ''} = {}) {
   container.replaceChildren();
   const heading = node(container.ownerDocument, 'h3', t('report.title'));
   const intro = node(container.ownerDocument, 'p', `${country.names[locale] ?? country.name} · ${t('report.actual')}`); intro.className = 'muted';
@@ -80,6 +80,13 @@ export function renderReport(container, country, indicators, locale, t, {history
   if (regionalHistory.length && regionalHistory.some((observation) => observation.value !== null)) {
     const start = regionalHistory[0]?.value; const latest = regionalHistory.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
     for (const cell of [`${t('report.regional')} · ${t('regional.population')}`, formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland · BDL']) row.append(node(container.ownerDocument, 'td', cell));
+    body.append(row);
+  }
+  const tourismLabels = {bedPlacesPer1000: 'regional.tourismBeds', nightsPer1000: 'regional.tourismNights', touristsPer1000: 'regional.tourismTourists'};
+  for (const [metric, labelKey] of Object.entries(tourismLabels)) {
+    const history = tourism[metric] ?? []; if (!history.some((observation) => observation.value !== null)) continue;
+    const start = history[0]?.value; const latest = history.at(-1)?.value; const row = node(container.ownerDocument, 'tr');
+    for (const cell of [t(labelKey), formatValue(start, locale), formatValue(latest, locale), formatChange(start, latest, locale), 'Statistics Poland']) row.append(node(container.ownerDocument, 'td', cell));
     body.append(row);
   }
   table.append(body);
