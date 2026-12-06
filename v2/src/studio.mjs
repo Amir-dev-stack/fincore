@@ -6,7 +6,7 @@ const defaultWidgets = Object.freeze([
   Object.freeze({id: 'widget-line', visualizationId: 'line'}),
   Object.freeze({id: 'widget-bar', visualizationId: 'bar'})
 ]);
-const rendererIds = Object.freeze(['bar', 'line', 'report', 'table']);
+const rendererIds = Object.freeze(['bar', 'gauge', 'line', 'report', 'table']);
 
 export function defaultStudioState() { return defaultWidgets.map((widget) => ({...widget})); }
 
@@ -61,6 +61,11 @@ function renderPreview(document, widget, preview, t) {
   if (widget.visualizationId === 'bar') {
     const bars = node(document, 'div'); bars.className = 'studio-bars'; const values = (preview.comparison ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number'); const max = Math.max(1, ...values);
     for (const entry of preview.comparison ?? []) { const row = node(document, 'div'); row.className = 'studio-bar-row'; const label = node(document, 'span', entry.code); const track = node(document, 'span'); track.className = 'studio-bar-track'; const fill = node(document, 'span'); fill.className = 'studio-bar-fill'; fill.style.width = `${typeof entry.value === 'number' ? Math.max(3, entry.value / max * 100) : 0}%`; track.append(fill); row.append(label, track, node(document, 'small', formatValue(entry.value, preview.locale))); bars.append(row); } box.append(bars); return box;
+  }
+  if (widget.visualizationId === 'gauge') {
+    const card = node(document, 'div'); card.className = 'studio-kpi'; card.setAttribute('role', 'status');
+    card.append(node(document, 'strong', formatValue(preview.kpiValue, preview.locale)), node(document, 'small', `${preview.kpiLabel ?? ''} · ${preview.kpiPeriod ?? ''}`));
+    box.append(card); return box;
   }
   const svg = svgNode(document, 'svg'); svg.setAttribute('viewBox', '0 0 420 130'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', labelFor(widget.visualizationId)); const observations = (preview.history ?? []).map((entry) => entry.value).filter((value) => typeof value === 'number');
   if (!observations.length) { box.append(node(document, 'small', t('status.noData'))); return box; }

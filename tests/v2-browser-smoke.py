@@ -60,6 +60,10 @@ def check(url, browser_name, executable, screenshots):
         page.locator("#studio-add").click()
         expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 5 / 12")
         expect(page.locator("#studio-panel")).to_contain_text("Renderer staged")
+        page.locator("#studio-add-select").select_option("gauge")
+        page.locator("#studio-add").click()
+        expect(page.locator("#studio-panel")).to_contain_text("Selected visualizations: 6 / 12")
+        expect(page.locator("#studio-panel .studio-kpi")).to_have_count(1)
         with page.expect_download() as download:
             page.locator("#studio-export").click()
         assert download.value.suggested_filename.endswith("studio-layout.json")
