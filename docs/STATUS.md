@@ -1,5 +1,9 @@
 # MVP status and handover
 
+## V2 rebuild status — 2026-12-06
+
+Active development is isolated on `rebuild/fincore-v2`; V1 remains recoverable on `archive/fincore-v1-2026-12-06`. The V2 foundation and World Bank 2020–2025 history slice are hosted-verified. The current bounded change adds a dated Statistics Poland BDL regional population snapshot for Poland, Pomorskie and Gdańsk (variable 745231), period-aware regional evidence and exports; selected regional macro indicators remain explicitly unavailable. Local `node --test tests/*.test.mjs` passes all 22 tests. The next hosted receipt is required before marking the BDL ticket complete. Public Pages still independently serves V1 from `main`; no V2 deployment is claimed. Next bounded tickets: expand source-backed regional indicators, then investor-report/tourism modules and the security gate.
+
 The 24-hour implementation follows GitHub issue #1 and the updated roadmap. The existing forecast model remains the source of truth for cash. The MVP adds a responsive workspace, two business challenges, risk guidance, a bounded feasible-plan search, a versioned worldwide World Bank public-data pulse joined to the UN M49 directory, a browser-local model-assisted Ask FINCORE workflow, budget variance, two months of synthetic income statement analysis, an independent bank reconciliation exercise, and JSON and CSV downloads.
 
 ## Verified local checks

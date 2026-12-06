@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {availableHistoryCount, catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listPeriods, searchCountries, sourceRegistry} from '../v2/src/catalog.mjs';
-import {listRegions, getRegionalSource} from '../v2/src/regions.mjs';
+import {getRegionalObservation, getRegionalSource, listRegions} from '../v2/src/regions.mjs';
 import {mapViewBox} from '../v2/src/map.mjs';
 import {recordsToCsv, reportPayload} from '../v2/src/export.mjs';
 
@@ -27,8 +27,10 @@ test('V2 indicator metadata is source-linked and region gaps are not inferred', 
   assert.equal(sourceRegistry.worldBank.period, '2025');
   const regions = listRegions('POL');
   assert.deepEqual(regions.map((region) => region.id), ['POL', 'PL-PM', 'PL-GD']);
-  assert.equal(regions[1].coverage, 'unavailable');
-  assert.equal(getRegionalSource(regions[1]).status, 'queued');
+  assert.equal(regions[1].coverage, 'available');
+  assert.equal(getRegionalSource(regions[1]).status, 'actual');
+  assert.equal(getRegionalObservation('PL-PM', '2024').value, 2359493);
+  assert.equal(getRegionalObservation('PL-GD', '2024').value, 488651);
 });
 
 test('V2 map and exports have deterministic, accessible-safe boundaries', async () => {
@@ -38,7 +40,8 @@ test('V2 map and exports have deterministic, accessible-safe boundaries', async 
   assert.match(mapViewBox(1.5), /^120 60 480 240$/);
   const csv = recordsToCsv([{country: '=unsafe', iso3: 'POL', m49: '616', indicator: 'x', value: 1, unit: '%', period: '2025', status: 'actual', source: 'https://example.test'}]);
   assert.match(csv, /'=unsafe/);
-  const payload = reportPayload({country: getCountry('POL'), indicator: getIndicator('gdpGrowth'), observation: getCountry('POL').observations.gdpGrowth, source: sourceRegistry.worldBank, locale: 'en'});
+  const payload = reportPayload({country: getCountry('POL'), indicator: getIndicator('gdpGrowth'), observation: getCountry('POL').observations.gdpGrowth, source: sourceRegistry.worldBank, locale: 'en', regionalEvidence: getRegionalObservation('PL-PM', '2024'), regionalSource: sourceRegistry.gusBdl});
   assert.equal(payload.schema, 'fincore-v2-country-evidence-v1');
   assert.equal(payload.geography.iso3, 'POL');
+  assert.equal(payload.regionalEvidence.observation.value, 2359493);
 });

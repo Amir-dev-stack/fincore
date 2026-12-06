@@ -6,7 +6,7 @@ The owner-authorized clean rebuild is isolated on branch `rebuild/fincore-v2`, b
 
 Current local evidence: 22 Node tests pass, all V2 modules parse, the map asset has 177 country features joined against the 248-entry catalog, formula-injection protection is tested, and the V2 workflow adds Chromium/Firefox/WebKit smoke on this branch. The time-series slice adds a reproducible official World Bank 2020–2025 history asset for three macro indicators, a period control, history table and period-aware exports. Hosted acceptance [47655497884](https://github.com/Amir-dev-stack/fincore/actions/runs/47655497884) passed the archived V1 matrix plus all three V2 foundation browsers. Local Python/Playwright is unavailable on the Windows checkout. Production deployment is intentionally gated. Independent GitHub Pages verification still reports `built` from `main` and serves V1; this owner/platform blocker is recorded in issue #2 and must not be represented as an unpublish success.
 
-Next bounded tasks: add the GUS/BDL regional adapter only after source/licence review, then investor-report, tourism and broader GIE source adapters. Do not publish V2 until V2-P0-06 security and source gates pass.
+Next bounded tasks: expand the GUS/BDL adapter beyond population and add investor-report, tourism and broader GIE source adapters. Do not publish V2 until V2-P0-06 security and source gates pass.
 
 ## Session start
 Read AGENTS.md, this handover, FINCORE_PROJECT_MEMORY.md, docs/STATUS.md, docs/DEVELOPMENT-NOTES.md, SECURITY.md and issues #2–#5. Check git status, current branch and head, open assignments and actual tool access. Preserve existing work; avoid duplicate claims.

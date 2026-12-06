@@ -4,7 +4,7 @@ function textNode(document, text) { return document.createTextNode(String(text))
 function svgNode(document, tag) { return document.createElementNS(SVG_NS, tag); }
 function formatValue(value, locale) { return value === null || value === undefined ? '—' : new Intl.NumberFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {maximumFractionDigits: 2}).format(value); }
 
-export function renderProfile(container, {country, indicator, observation, region, locale, t}) {
+export function renderProfile(container, {country, indicator, observation, region, regionalObservation, locale, t}) {
   container.replaceChildren();
   const title = node(container.ownerDocument, 'h3', country.names[locale] ?? country.name);
   const meta = node(container.ownerDocument, 'p', `${country.code} · M49 ${country.m49} · ${country.continent}`);
@@ -14,13 +14,14 @@ export function renderProfile(container, {country, indicator, observation, regio
   const cards = [
     [t('profile.country'), country.type === 'territory' ? (locale === 'pl' ? 'Terytorium / obszar' : 'Territory / area') : (locale === 'pl' ? 'Kraj / obszar' : 'Country / area')],
     [t('profile.coverage'), `${country.coverage} / 3`],
-    [t('profile.regionState'), region?.coverage === 'unavailable' ? t('profile.regionUnavailable') : t('profile.national')],
+    [t('profile.regionState'), region?.id === country.code ? t('profile.national') : region?.coverage === 'unavailable' ? t('profile.regionUnavailable') : t('profile.regionAvailable')],
     [t('profile.source'), observation.value === null ? '—' : t(indicator.labelKey)]
   ];
   for (const [label, value] of cards) { const card = node(container.ownerDocument, 'div'); card.className = 'profile-card'; const small = node(container.ownerDocument, 'span', label); small.className = 'eyebrow'; card.append(small, node(container.ownerDocument, 'strong', value)); grid.append(card); }
   container.append(grid);
   const value = node(container.ownerDocument, 'p'); value.className = 'profile-value'; value.append(textNode(container.ownerDocument, t(indicator.labelKey)), textNode(container.ownerDocument, ` ${formatValue(observation.value, locale)}${observation.value === null ? '' : indicator.unit}`));
-  container.append(value);
+  const regional = node(container.ownerDocument, 'p'); regional.className = 'regional-evidence'; const regionalSource = regionalObservation?.sourceId === 'gusBdl' ? ` · ${t('profile.regionalSource')}` : ''; regional.append(node(container.ownerDocument, 'strong', `${t('profile.regionalMetric')}: ${t('regional.population')}`), textNode(container.ownerDocument, ` · ${regionalObservation?.period ?? '—'} · ${formatValue(regionalObservation?.value ?? null, locale)}${regionalObservation?.value === null || regionalObservation?.value === undefined ? '' : ` ${regionalObservation.unit}`}${regionalSource}`));
+  container.append(value, regional);
 }
 
 export function renderChart(container, countries, indicator, locale, t, {period = '2025', observations = (country) => country.observations[indicator.id], history = []} = {}) {

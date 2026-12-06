@@ -1,5 +1,5 @@
 import {catalogMetadata, getCountry, getHistory, getIndicator, getObservation, listContinents, listIndicators, listPeriods, searchCountries, sourceRegistry} from './catalog.mjs';
-import {listRegions, getRegionalSource} from './regions.mjs';
+import {getRegionalObservation, listRegions, getRegionalSource} from './regions.mjs';
 import {loadWorldGeometry, renderWorldMap, setMapZoom} from './map.mjs';
 import {renderChart, renderProfile, renderTable, renderText} from './views.mjs';
 import {downloadText, recordsToCsv, reportPayload} from './export.mjs';
@@ -17,6 +17,7 @@ function selectedCountry() { return getCountry(state.selectedCode) ?? getCountry
 function selectedIndicator() { return getIndicator(state.selectedIndicator) ?? getIndicator('gdpGrowth'); }
 function selectedRegion() { return listRegions(state.selectedCode).find((region) => region.id === state.selectedRegionId) ?? listRegions(state.selectedCode)[0] ?? {id: state.selectedCode, coverage: 'available', sourceId: 'unM49'}; }
 function countryLabel(country) { return country.names[state.locale] ?? country.name; }
+function regionalSource(region) { const source = getRegionalSource(region); return source ? {...source, url: region?.bdlId ? source.url.replace('{bdlId}', region.bdlId) : source.url} : null; }
 
 function applyLocale() {
   document.documentElement.lang = state.locale;
@@ -46,17 +47,19 @@ function renderCountryResults() {
 
 function renderProfileAndViews() {
   const country = selectedCountry(); const indicator = selectedIndicator(); const observation = getObservation(country.code, indicator.id, state.period); const region = selectedRegion(); const source = sourceRegistry[indicator.sourceId] ?? sourceRegistry.worldBank;
-  const regionObservation = region.coverage === 'unavailable' ? {value: null, period: state.period, frequency: indicator.frequency} : observation;
-  renderProfile($('profile'), {country, indicator, observation: regionObservation, region, locale: state.locale, t});
+  const regionObservation = region.id === country.code ? observation : {value: null, period: state.period, frequency: indicator.frequency, status: 'unavailable', sourceId: region.sourceId};
+  const regionalObservation = getRegionalObservation(region.id, state.period);
+  renderProfile($('profile'), {country, indicator, observation: regionObservation, regionalObservation, region, locale: state.locale, t});
   const comparison = [country, ...state.comparisonCodes.map(getCountry).filter(Boolean).filter((peer) => peer.code !== country.code)];
   $('view-map-panel').hidden = state.view !== 'map'; $('view-chart-panel').hidden = state.view !== 'chart'; $('view-table-panel').hidden = state.view !== 'table'; $('view-text-panel').hidden = state.view !== 'text';
-  if (state.view === 'chart') renderChart($('view-chart-panel'), comparison, indicator, state.locale, t, {period: state.period, observations: (entry) => getObservation(entry.code, indicator.id, state.period), history: getHistory(country.code, indicator.id)}); if (state.view === 'table') renderTable($('view-table-panel'), comparison, indicator, state.locale, t, {period: state.period, observationFor: (entry) => getObservation(entry.code, indicator.id, state.period)}); if (state.view === 'text') renderText($('view-text-panel'), country, indicator, regionObservation, region.coverage === 'unavailable' ? getRegionalSource(region) : source, state.locale, t);
-  const sourceLink = $('source-link'); sourceLink.href = (region.coverage === 'unavailable' ? getRegionalSource(region) : source).url; sourceLink.textContent = (region.coverage === 'unavailable' ? getRegionalSource(region) : source).title;
+  const regionSource = regionalSource(region);
+  if (state.view === 'chart') renderChart($('view-chart-panel'), comparison, indicator, state.locale, t, {period: state.period, observations: (entry) => getObservation(entry.code, indicator.id, state.period), history: getHistory(country.code, indicator.id)}); if (state.view === 'table') renderTable($('view-table-panel'), comparison, indicator, state.locale, t, {period: state.period, observationFor: (entry) => getObservation(entry.code, indicator.id, state.period)}); if (state.view === 'text') renderText($('view-text-panel'), country, indicator, regionObservation, region.id === country.code ? source : regionSource, state.locale, t);
+  const sourceLink = $('source-link'); sourceLink.href = (region.id === country.code ? source : regionSource).url; sourceLink.textContent = (region.id === country.code ? source : regionSource).title;
   $('profile-updated').textContent = t('profile.updated', {period: state.period, retrieved: catalogMetadata.historyRetrievedAt});
   const periodCoverage = comparison.length ? comparison.filter((entry) => getObservation(entry.code, indicator.id, state.period)?.value !== null).length : 0;
   $('coverage-summary').textContent = t('status.coverage', {available: periodCoverage, missing: comparison.length - periodCoverage});
   $('selection-summary').textContent = t('status.selected', {name: countryLabel(country)});
-  $('region-status').textContent = region.coverage === 'unavailable' ? t('status.noData') : t('profile.national');
+  $('region-status').textContent = region.coverage === 'unavailable' || regionalObservation.value === null ? t('status.noData') : t('status.available');
   const comparisonList = $('comparison-list'); comparisonList.replaceChildren(); if (comparison.length === 1) comparisonList.append(document.createTextNode(t('comparison.empty'))); else for (const peer of comparison.slice(1)) { const row = document.createElement('li'); const peerObservation = getObservation(peer.code, indicator.id, state.period); row.textContent = `${countryLabel(peer)} · ${number(peerObservation.value)}${peerObservation.value === null ? '' : indicator.unit}`; const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'inline-button'; remove.textContent = t('comparison.remove'); remove.addEventListener('click', () => { state.comparisonCodes = state.comparisonCodes.filter((code) => code !== peer.code); render(); }); row.append(' ', remove); comparisonList.append(row); }
 }
 
@@ -78,7 +81,7 @@ function wire() {
   $('add-peer').addEventListener('click', () => { const code = $('compare-country').value; if (code && code !== state.selectedCode && !state.comparisonCodes.includes(code)) state.comparisonCodes.push(code); $('compare-country').value = ''; render(); });
   $('zoom-in').addEventListener('click', () => { state.mapZoom = Math.min(3, state.mapZoom + 0.25); renderMap(); }); $('zoom-out').addEventListener('click', () => { state.mapZoom = Math.max(1, state.mapZoom - 0.25); renderMap(); }); $('reset-map').addEventListener('click', () => { state.mapZoom = 1; renderMap(); });
   $('export-csv').addEventListener('click', () => { const country = selectedCountry(); const indicator = selectedIndicator(); const rows = [country, ...state.comparisonCodes.map(getCountry).filter(Boolean)].map((entry) => { const observation = getObservation(entry.code, indicator.id, state.period); return {country: countryLabel(entry), iso3: entry.code, m49: entry.m49, indicator: indicator.worldBankCode, value: observation.value, unit: observation.unit, period: observation.period, status: observation.status, source: sourceRegistry[indicator.sourceId].url}; }); downloadText(document, `fincore-v2-${country.code}-${indicator.id}.csv`, recordsToCsv(rows), 'text/csv;charset=utf-8'); });
-  $('export-json').addEventListener('click', () => { const country = selectedCountry(); const indicator = selectedIndicator(); const region = selectedRegion(); const observation = region.coverage === 'unavailable' ? {value: null, period: state.period, frequency: indicator.frequency, status: 'unavailable', sourceId: region.sourceId} : getObservation(country.code, indicator.id, state.period); const payload = reportPayload({country, indicator, observation, source: region.coverage === 'unavailable' ? getRegionalSource(region) : sourceRegistry[indicator.sourceId], locale: state.locale, regionId: region.id}); downloadText(document, `fincore-v2-${country.code}-${indicator.id}.json`, JSON.stringify(payload, null, 2), 'application/json'); });
+  $('export-json').addEventListener('click', () => { const country = selectedCountry(); const indicator = selectedIndicator(); const region = selectedRegion(); const observation = region.id === country.code ? getObservation(country.code, indicator.id, state.period) : {value: null, period: state.period, frequency: indicator.frequency, status: 'unavailable', sourceId: region.sourceId}; const payload = reportPayload({country, indicator, observation, source: region.id === country.code ? sourceRegistry[indicator.sourceId] : regionalSource(region), locale: state.locale, regionId: region.id, regionalEvidence: region.id === country.code ? null : getRegionalObservation(region.id, state.period), regionalSource: region.id === country.code ? null : regionalSource(region)}); downloadText(document, `fincore-v2-${country.code}-${indicator.id}.json`, JSON.stringify(payload, null, 2), 'application/json'); });
   for (const button of document.querySelectorAll('[data-locale]')) button.addEventListener('click', () => { state.locale = normalizeLocale(button.dataset.locale); localStorage.setItem('fincore-v2-locale', state.locale); applyLocale(); });
 }
 
